@@ -1,0 +1,192 @@
+{
+ "title": "Modules and stdlib",
+ "week": 3,
+ "lesson": 6,
+ "content": "## Importing\n\n```python\nimport math\nfrom datetime import datetime, timedelta\nfrom collections import Counter, defaultdict\nimport itertools\n```\n\nYour own files can be imported too: `from strategy import SMACross`. That is how real projects are split up.\n\n## Handy standard library pieces\n\n```python\nmath.sqrt(16); math.log(100)\n\ndatetime.strptime(\"2024-03-15\", \"%Y-%m-%d\")   # parse\nd + timedelta(days=7)                         # date math\nd.strftime(\"%d/%m/%Y\")                        # format\n\nCounter(\"banana\")[\"a\"]        # 3\ngroups = defaultdict(list)    # missing keys start as []\ngroups[\"x\"].append(1)\n\nlist(itertools.combinations([1, 2, 3], 2))\n```\n\nKnowing what the standard library offers saves you from reinventing things.",
+ "exercises": [
+  {
+   "id": "parse-dates",
+   "title": "Parse Dates",
+   "fn": "days_between",
+   "prompt": "Given two date strings in `YYYY-MM-DD` format, return the number of days from the first to the second (negative if the second is earlier). Use `datetime.strptime`.",
+   "starter": "from datetime import datetime\n\n\ndef days_between(a, b):\n    pass\n",
+   "hint": "Subtracting two `datetime` objects gives a `timedelta`; use `.days`.",
+   "solution": "from datetime import datetime\n\n\ndef days_between(a, b):\n    fmt = \"%Y-%m-%d\"\n    return (datetime.strptime(b, fmt) - datetime.strptime(a, fmt)).days\n",
+   "tests": [
+    {
+     "args": [
+      "2024-01-01",
+      "2024-01-31"
+     ],
+     "expected": 30
+    },
+    {
+     "args": [
+      "2024-03-01",
+      "2024-02-01"
+     ],
+     "expected": -29
+    },
+    {
+     "args": [
+      "2023-12-31",
+      "2024-01-01"
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      "2024-02-28",
+      "2024-03-01"
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      "2020-05-05",
+      "2020-05-05"
+     ],
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "defaultdict-grouping",
+   "title": "defaultdict Grouping",
+   "fn": "group_by_first_letter",
+   "prompt": "Group `words` by their first letter. Return a dict mapping each letter to the list of words with that letter, keeping the original order. Use `defaultdict(list)` but return a plain `dict`.",
+   "starter": "from collections import defaultdict\n\n\ndef group_by_first_letter(words):\n    pass\n",
+   "hint": "`groups[w[0]].append(w)`, then `dict(groups)`.",
+   "solution": "from collections import defaultdict\n\n\ndef group_by_first_letter(words):\n    groups = defaultdict(list)\n    for w in words:\n        groups[w[0]].append(w)\n    return dict(groups)\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "apple",
+       "avocado",
+       "banana"
+      ]
+     ],
+     "expected": {
+      "a": [
+       "apple",
+       "avocado"
+      ],
+      "b": [
+       "banana"
+      ]
+     }
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": {}
+    },
+    {
+     "args": [
+      [
+       "x"
+      ]
+     ],
+     "expected": {
+      "x": [
+       "x"
+      ]
+     }
+    },
+    {
+     "args": [
+      [
+       "cat",
+       "car",
+       "dog",
+       "cow",
+       "dig"
+      ]
+     ],
+     "expected": {
+      "c": [
+       "cat",
+       "car",
+       "cow"
+      ],
+      "d": [
+       "dog",
+       "dig"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sliding-pairs",
+   "title": "Sliding Pairs",
+   "fn": "pair_sums",
+   "prompt": "Return the sorted list of distinct sums `a + b` over all pairs of different positions in `nums` (use `itertools.combinations(nums, 2)`).",
+   "starter": "from itertools import combinations\n\n\ndef pair_sums(nums):\n    pass\n",
+   "hint": "`{a + b for a, b in combinations(nums, 2)}` then `sorted`.",
+   "solution": "from itertools import combinations\n\n\ndef pair_sums(nums):\n    return sorted({a + b for a, b in combinations(nums, 2)})\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      2
+     ]
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       0,
+       10,
+       -10,
+       5
+      ]
+     ],
+     "expected": [
+      -10,
+      -5,
+      0,
+      5,
+      10,
+      15
+     ]
+    }
+   ]
+  }
+ ]
+}

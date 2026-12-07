@@ -1,0 +1,176 @@
+{
+ "title": "Functions",
+ "week": 2,
+ "lesson": 1,
+ "content": "## Defining functions\n\n```python\ndef area(w, h=1):\n    return w * h\n\narea(3, 4)   # 12\narea(3)      # 3  (default h)\narea(h=2, w=5)   # keyword arguments, any order\n```\n\nA function without `return` gives back `None`.\n\n## Docstrings and early returns\n\n```python\ndef grade(score):\n    \"Return a letter grade.\"\n    if score >= 90:\n        return \"A\"\n    return \"B\"\n```\n\nReturning early keeps code flat and readable. Functions can call other functions, and that is how you keep big programs manageable.",
+ "exercises": [
+  {
+   "id": "compound-interest",
+   "title": "Compound Interest",
+   "fn": "compound_interest",
+   "prompt": "Return the final amount after `years` years: `principal * (1 + rate) ** years`. Default `years` to 1.",
+   "starter": "def compound_interest(principal, rate, years=1):\n    pass\n",
+   "hint": "Parameters with `=` have defaults. Powers use `**`.",
+   "solution": "def compound_interest(principal, rate, years=1):\n    return principal * (1 + rate) ** years\n",
+   "tests": [
+    {
+     "args": [
+      1000,
+      0.05,
+      2
+     ],
+     "expected": 1102.5
+    },
+    {
+     "args": [
+      100,
+      0.1
+     ],
+     "expected": 110.00000000000001
+    },
+    {
+     "args": [
+      500,
+      0,
+      10
+     ],
+     "expected": 500
+    },
+    {
+     "args": [
+      2000,
+      0.07,
+      5
+     ],
+     "expected": 2805.103461400001
+    },
+    {
+     "args": [
+      1,
+      1,
+      3
+     ],
+     "expected": 8
+    }
+   ]
+  },
+  {
+   "id": "clamp",
+   "title": "Clamp",
+   "fn": "clamp",
+   "prompt": "Return `x` limited to the range `[lo, hi]`: `lo` if `x < lo`, `hi` if `x > hi`, otherwise `x`.",
+   "starter": "def clamp(x, lo, hi):\n    pass\n",
+   "hint": "`max(lo, min(x, hi))` does it in one line, or use `if` statements.",
+   "solution": "def clamp(x, lo, hi):\n    return max(lo, min(x, hi))\n",
+   "tests": [
+    {
+     "args": [
+      5,
+      0,
+      10
+     ],
+     "expected": 5
+    },
+    {
+     "args": [
+      -3,
+      0,
+      10
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      42,
+      0,
+      10
+     ],
+     "expected": 10
+    },
+    {
+     "args": [
+      0,
+      0,
+      10
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      10,
+      0,
+      10
+     ],
+     "expected": 10
+    },
+    {
+     "args": [
+      1.5,
+      1,
+      2
+     ],
+     "expected": 1.5
+    }
+   ]
+  },
+  {
+   "id": "is-prime",
+   "title": "Is Prime",
+   "fn": "is_prime",
+   "prompt": "Return `True` if `n` is a prime number, else `False`. Numbers below 2 are not prime.",
+   "starter": "def is_prime(n):\n    pass\n",
+   "hint": "Try dividing by every `d` from 2 while `d * d <= n`.",
+   "solution": "def is_prime(n):\n    if n < 2:\n        return False\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 1\n    return True\n",
+   "tests": [
+    {
+     "args": [
+      2
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      17
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      18
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      97
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      100
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      7919
+     ],
+     "expected": true
+    }
+   ]
+  }
+ ]
+}

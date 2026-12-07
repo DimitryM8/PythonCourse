@@ -4,13 +4,18 @@ import copy, importlib.util, json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "content"))
 from outline import OUTLINE
-import week1
+import importlib
 
 harness_ns = {}
 exec((ROOT / "docs/py/harness.py").read_text(), harness_ns)
 run = harness_ns["run"]
 
-weeks_content = {1: week1.LESSONS}
+weeks_content = {}
+for _i in range(1, 9):
+    try:
+        weeks_content[_i] = importlib.import_module(f'week{_i}').LESSONS
+    except ModuleNotFoundError:
+        pass
 out = ROOT / "docs/lessons"
 out.mkdir(exist_ok=True, parents=True)
 index = {"weeks": []}
@@ -29,18 +34,33 @@ for wi, (wtitle, ltitles) in enumerate(OUTLINE, start=1):
             for ex in L["exercises"]:
                 ns = {}
                 exec(ex["solution"], ns)
+                mode = ex.get("mode", "func")
+                post = ex.get("post")
                 fn = ns[ex["fn"]]
+                if mode == "class":
+                    _c = fn
+                    fn = lambda init, ops, _c=_c: harness_ns["_drive"](_c, init, ops)
+                if post:
+                    pns = {}
+                    exec(post, pns)
+                    _f = fn
+                    fn = lambda *a, _f=_f, _p=pns["_post"]: _p(_f(*a))
                 tests = []
                 for args in ex["inputs"]:
                     exp = fn(*copy.deepcopy(args))
                     exp = harness_ns["_norm"](exp)
+                    json.dumps(exp, allow_nan=False)
                     tests.append({"args": args, "expected": exp})
                 # verify via harness
-                r = json.loads(run(ex["solution"], ex["fn"], tests))
+                r = json.loads(run(ex["solution"], ex["fn"], tests, 2, mode, post))
                 assert r["status"] == "tested" and r["passed"] == r["total"], (ex["id"], r)
-                r2 = json.loads(run(ex["starter"], ex["fn"], tests))
+                r2 = json.loads(run(ex["starter"], ex["fn"], tests, 2, mode, post))
                 assert r2.get("passed", 0) < len(tests), ("starter already passes", ex["id"])
-                exs.append({k: ex[k] for k in ("id", "title", "fn", "prompt", "starter", "hint", "solution")} | {"tests": tests})
+                meta = {k: ex[k] for k in ("id", "title", "fn", "prompt", "starter", "hint", "solution")}
+                for k in ("packages", "post", "mode"):
+                    if k in ex:
+                        meta[k] = ex[k]
+                exs.append(meta | {"tests": tests})
                 n_ex += 1
             fname = f"w{wi}-l{li}.json"
             (out / fname).write_text(json.dumps({"title": lt, "week": wi, "lesson": li, "content": L["content"].strip(), "exercises": exs}, indent=1))
@@ -54,7 +74,9 @@ print("built", n_ex, "exercises")
 # ---- service worker with a content-hash cache name ----
 import hashlib
 docs = ROOT / "docs"
-files = sorted(p for p in docs.rglob("*") if p.is_file() and p.name != "sw.js")
+wheels = sorted(p.name for p in (docs / "pyodide").glob("*.whl"))
+(docs / "pyodide" / "wheels.json").write_text(json.dumps(wheels))
+files = sorted(p for p in docs.rglob("*") if p.is_file() and p.name != "sw.js" and p.suffix != ".whl")
 h = hashlib.sha256()
 for p in files:
     h.update(str(p.relative_to(docs)).encode()); h.update(p.read_bytes())

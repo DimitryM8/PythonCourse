@@ -1,0 +1,170 @@
+{
+ "title": "Exceptions",
+ "week": 2,
+ "lesson": 5,
+ "content": "## try / except\n\n```python\ntry:\n    x = int(text)\nexcept ValueError:\n    x = 0\n```\n\nCatch **specific** exceptions. A bare `except:` hides bugs.\n\n```python\ntry:\n    ...\nexcept (ValueError, TypeError) as e:\n    print(\"bad input:\", e)\nelse:\n    ...      # runs if no exception\nfinally:\n    ...      # always runs\n```\n\n## raise\n\n```python\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"insufficient funds\")\n    return balance - amount\n```\n\n## assert\n\n`assert x > 0, \"x must be positive\"` is for checking your own assumptions and tests.",
+ "exercises": [
+  {
+   "id": "safe-divide",
+   "title": "Safe Divide",
+   "fn": "safe_divide",
+   "prompt": "Return `a / b`, or `None` if `b` is zero. Use `try`/`except ZeroDivisionError`.",
+   "starter": "def safe_divide(a, b):\n    pass\n",
+   "hint": "Put the division inside `try`, and return `None` in the `except` block.",
+   "solution": "def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n",
+   "tests": [
+    {
+     "args": [
+      10,
+      2
+     ],
+     "expected": 5.0
+    },
+    {
+     "args": [
+      1,
+      0
+     ],
+     "expected": null
+    },
+    {
+     "args": [
+      0,
+      5
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      -9,
+      3
+     ],
+     "expected": -3.0
+    },
+    {
+     "args": [
+      7,
+      2
+     ],
+     "expected": 3.5
+    }
+   ]
+  },
+  {
+   "id": "parse-int-safely",
+   "title": "Parse Int Safely",
+   "fn": "parse_int",
+   "prompt": "Convert `text` to an int. If it is not a valid integer, return `default`.",
+   "starter": "def parse_int(text, default=0):\n    pass\n",
+   "hint": "`int(\"abc\")` raises `ValueError`.",
+   "solution": "def parse_int(text, default=0):\n    try:\n        return int(text)\n    except ValueError:\n        return default\n",
+   "tests": [
+    {
+     "args": [
+      "42"
+     ],
+     "expected": 42
+    },
+    {
+     "args": [
+      "abc",
+      -1
+     ],
+     "expected": -1
+    },
+    {
+     "args": [
+      "  7 "
+     ],
+     "expected": 7
+    },
+    {
+     "args": [
+      "3.5",
+      99
+     ],
+     "expected": 99
+    },
+    {
+     "args": [
+      "",
+      5
+     ],
+     "expected": 5
+    },
+    {
+     "args": [
+      "-12"
+     ],
+     "expected": -12
+    }
+   ]
+  },
+  {
+   "id": "validate-order",
+   "title": "Validate Order",
+   "fn": "validate_order",
+   "prompt": "Given an order dict with keys `side`, `qty`, `price`, return `\"ok\"` if `side` is `\"buy\"` or `\"sell\"`, `qty > 0` and `price > 0`. Otherwise return the string `\"error: <reason>\"` using these reasons in order of checking: `bad side`, `bad qty`, `bad price`. A missing key counts as `\"error: missing field\"`.",
+   "starter": "def validate_order(order):\n    pass\n",
+   "hint": "Use `try` around `order[\"side\"]` etc. catching `KeyError`, or check with `in`.",
+   "solution": "def validate_order(order):\n    try:\n        side, qty, price = order[\"side\"], order[\"qty\"], order[\"price\"]\n    except KeyError:\n        return \"error: missing field\"\n    if side not in (\"buy\", \"sell\"):\n        return \"error: bad side\"\n    if qty <= 0:\n        return \"error: bad qty\"\n    if price <= 0:\n        return \"error: bad price\"\n    return \"ok\"\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "side": "buy",
+       "qty": 1,
+       "price": 10
+      }
+     ],
+     "expected": "ok"
+    },
+    {
+     "args": [
+      {
+       "side": "hold",
+       "qty": 1,
+       "price": 10
+      }
+     ],
+     "expected": "error: bad side"
+    },
+    {
+     "args": [
+      {
+       "side": "sell",
+       "qty": 0,
+       "price": 10
+      }
+     ],
+     "expected": "error: bad qty"
+    },
+    {
+     "args": [
+      {
+       "side": "sell",
+       "qty": 2,
+       "price": -1
+      }
+     ],
+     "expected": "error: bad price"
+    },
+    {
+     "args": [
+      {
+       "side": "buy",
+       "qty": 1
+      }
+     ],
+     "expected": "error: missing field"
+    },
+    {
+     "args": [
+      {}
+     ],
+     "expected": "error: missing field"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,265 @@
+{
+ "title": "Sorting, lambda, zip",
+ "week": 2,
+ "lesson": 4,
+ "content": "## sorted and key functions\n\n```python\nsorted([3, 1, 2])                    # [1, 2, 3]\nsorted(words, key=len)               # by length\nsorted(rows, key=lambda r: r[1])     # by second item\nsorted(nums, reverse=True)           # descending\n```\n\n`lambda args: expr` is a tiny anonymous function. `sorted` returns a new list; `list.sort()` sorts in place.\n\n## zip and enumerate\n\n```python\nfor i, x in enumerate([\"a\", \"b\"]):   # (0, \"a\"), (1, \"b\")\n    ...\nfor a, b in zip(xs, ys):             # walk two lists together\n    ...\n```\n\n## map, filter, any, all\n\n```python\nlist(map(str, [1, 2]))         # [\"1\", \"2\"]\nany(x > 0 for x in nums)       # True if at least one\nall(x > 0 for x in nums)       # True if all\n```",
+ "exercises": [
+  {
+   "id": "sort-by-key",
+   "title": "Sort by Key",
+   "fn": "sort_by_second",
+   "prompt": "Given a list of `[name, value]` pairs, return them sorted by `value` descending. Break ties by `name` ascending.",
+   "starter": "def sort_by_second(pairs):\n    pass\n",
+   "hint": "Use `key=lambda p: (-p[1], p[0])`.",
+   "solution": "def sort_by_second(pairs):\n    return sorted(pairs, key=lambda p: (-p[1], p[0]))\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        "a",
+        1
+       ],
+       [
+        "b",
+        3
+       ],
+       [
+        "c",
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "b",
+       3
+      ],
+      [
+       "c",
+       2
+      ],
+      [
+       "a",
+       1
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "x",
+        5
+       ],
+       [
+        "a",
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "a",
+       5
+      ],
+      [
+       "x",
+       5
+      ]
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       [
+        "z",
+        0
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "z",
+       0
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "m",
+        2
+       ],
+       [
+        "k",
+        2
+       ],
+       [
+        "j",
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "j",
+       9
+      ],
+      [
+       "k",
+       2
+      ],
+      [
+       "m",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "top-k-symbols",
+   "title": "Top-K Symbols",
+   "fn": "top_k",
+   "prompt": "Given a dict `volumes` of symbol to volume and an int `k`, return the list of the `k` symbols with the highest volume, highest first. Break ties alphabetically.",
+   "starter": "def top_k(volumes, k):\n    pass\n",
+   "hint": "Sort `volumes.items()` with a key, then slice `[:k]`.",
+   "solution": "def top_k(volumes, k):\n    items = sorted(volumes.items(), key=lambda kv: (-kv[1], kv[0]))\n    return [sym for sym, _ in items[:k]]\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "BTC": 100,
+       "ETH": 80,
+       "SOL": 90
+      },
+      2
+     ],
+     "expected": [
+      "BTC",
+      "SOL"
+     ]
+    },
+    {
+     "args": [
+      {
+       "A": 1,
+       "B": 1,
+       "C": 1
+      },
+      2
+     ],
+     "expected": [
+      "A",
+      "B"
+     ]
+    },
+    {
+     "args": [
+      {},
+      3
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      {
+       "X": 5
+      },
+      1
+     ],
+     "expected": [
+      "X"
+     ]
+    },
+    {
+     "args": [
+      {
+       "a": 3,
+       "b": 2
+      },
+      5
+     ],
+     "expected": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pairwise-differences",
+   "title": "Pairwise Differences",
+   "fn": "pairwise_differences",
+   "prompt": "Return a list of differences between each element and the one before it: `[b - a for each consecutive pair]`. For fewer than 2 elements return `[]`.",
+   "starter": "def pairwise_differences(nums):\n    pass\n",
+   "hint": "`zip(nums, nums[1:])` gives consecutive pairs.",
+   "solution": "def pairwise_differences(nums):\n    return [b - a for a, b in zip(nums, nums[1:])]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       4,
+       9,
+       16
+      ]
+     ],
+     "expected": [
+      3,
+      5,
+      7
+     ]
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       10,
+       8,
+       12
+      ]
+     ],
+     "expected": [
+      -2,
+      4
+     ]
+    },
+    {
+     "args": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

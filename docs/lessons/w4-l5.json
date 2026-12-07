@@ -1,0 +1,170 @@
+{
+ "title": "Timestamps",
+ "week": 4,
+ "lesson": 5,
+ "content": "## Epoch time\n\nAPIs like Binance give times as **milliseconds since 1970-01-01 UTC** (the \"epoch\").\n\n```python\nfrom datetime import datetime, timezone\n\nts = 1704067200000                         # ms\ndt = datetime.fromtimestamp(ts / 1000, tz=timezone.utc)\ndt.isoformat()                             # \"2024-01-01T00:00:00+00:00\"\ndt.strftime(\"%Y-%m-%d %H:%M\")\n```\n\nSeconds vs milliseconds is a classic bug: divide ms by 1000.\n\n## Bucketing by time\n\nTo group ticks into hourly candles, round each timestamp down:\n\n```python\nhour_start = ts_ms // 3_600_000 * 3_600_000\n```\n\n## Always use UTC\n\nMixing time zones silently shifts your data by hours. Store and compute in UTC, convert only for display.",
+ "exercises": [
+  {
+   "id": "epoch-to-date",
+   "title": "Epoch ms to Date",
+   "fn": "ms_to_date",
+   "prompt": "Convert a millisecond timestamp to a UTC date string `YYYY-MM-DD`.",
+   "starter": "from datetime import datetime, timezone\n\n\ndef ms_to_date(ts):\n    pass\n",
+   "hint": "`datetime.fromtimestamp(ts / 1000, tz=timezone.utc).strftime(\"%Y-%m-%d\")`.",
+   "solution": "from datetime import datetime, timezone\n\n\ndef ms_to_date(ts):\n    return datetime.fromtimestamp(ts / 1000, tz=timezone.utc).strftime(\"%Y-%m-%d\")\n",
+   "tests": [
+    {
+     "args": [
+      1704067200000
+     ],
+     "expected": "2024-01-01"
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": "1970-01-01"
+    },
+    {
+     "args": [
+      1709251200000
+     ],
+     "expected": "2024-03-01"
+    },
+    {
+     "args": [
+      1704153599999
+     ],
+     "expected": "2024-01-01"
+    },
+    {
+     "args": [
+      1735689600000
+     ],
+     "expected": "2025-01-01"
+    }
+   ]
+  },
+  {
+   "id": "group-ticks-by-hour",
+   "title": "Group Ticks by Hour",
+   "fn": "ticks_per_hour",
+   "prompt": "`ticks` is a list of `[timestamp_ms, price]`. Return a dict mapping each hour start timestamp (ms, rounded down to the hour) to the number of ticks in that hour.",
+   "starter": "def ticks_per_hour(ticks):\n    pass\n",
+   "hint": "`ts // 3_600_000 * 3_600_000` rounds down to the hour. Count with `.get(key, 0) + 1`.",
+   "solution": "def ticks_per_hour(ticks):\n    counts = {}\n    for ts, _price in ticks:\n        hour = ts // 3_600_000 * 3_600_000\n        counts[hour] = counts.get(hour, 0) + 1\n    return counts\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        3600000,
+        1
+       ],
+       [
+        3600001,
+        2
+       ],
+       [
+        7200000,
+        3
+       ]
+      ]
+     ],
+     "expected": {
+      "3600000": 2,
+      "7200000": 1
+     }
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": {}
+    },
+    {
+     "args": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        3599999,
+        2
+       ],
+       [
+        3600000,
+        3
+       ]
+      ]
+     ],
+     "expected": {
+      "0": 2,
+      "3600000": 1
+     }
+    },
+    {
+     "args": [
+      [
+       [
+        10800000,
+        5
+       ]
+      ]
+     ],
+     "expected": {
+      "10800000": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "seconds-between",
+   "title": "Duration Text",
+   "fn": "duration_text",
+   "prompt": "Given a number of seconds, return text like `\"1h 02m 05s\"`. Hours are not padded, minutes and seconds are padded to 2 digits. Example: `3725` gives `\"1h 02m 05s\"`.",
+   "starter": "def duration_text(seconds):\n    pass\n",
+   "hint": "`divmod(seconds, 3600)` and `divmod(rest, 60)`. Format with `:02d`.",
+   "solution": "def duration_text(seconds):\n    h, rest = divmod(seconds, 3600)\n    m, s = divmod(rest, 60)\n    return f\"{h}h {m:02d}m {s:02d}s\"\n",
+   "tests": [
+    {
+     "args": [
+      3725
+     ],
+     "expected": "1h 02m 05s"
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": "0h 00m 00s"
+    },
+    {
+     "args": [
+      59
+     ],
+     "expected": "0h 00m 59s"
+    },
+    {
+     "args": [
+      3600
+     ],
+     "expected": "1h 00m 00s"
+    },
+    {
+     "args": [
+      86399
+     ],
+     "expected": "23h 59m 59s"
+    },
+    {
+     "args": [
+      61
+     ],
+     "expected": "0h 01m 01s"
+    }
+   ]
+  }
+ ]
+}

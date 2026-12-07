@@ -2,6 +2,7 @@ import { EditorView, basicSetup } from "codemirror";
 import { keymap } from "@codemirror/view";
 import { indentWithTab, indentMore } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
+import { vscodeDark, vscodeLight } from "@uiw/codemirror-theme-vscode";
 
 const $app = document.getElementById("app");
 const LS_KEY = "pycourse.v1";
@@ -50,7 +51,7 @@ const runner = {
     if (this.ready) return Promise.resolve();
     return new Promise((resolve, reject) => this.readyWaiters.push({ resolve, reject }));
   },
-  async run(code, fn, tests) {
+  async run(code, fn, tests, extra = {}) {
     await this.whenReady();
     const id = this.nextId++;
     return new Promise((resolve) => {
@@ -61,7 +62,7 @@ const runner = {
         resolve({ status: "error", error: "Time limit exceeded (6 s). Your code may have an infinite loop.", stdout: "" });
       }, 6000);
       this.pending.set(id, { resolve, timer });
-      this.worker.postMessage({ id, code, fn, tests });
+      this.worker.postMessage({ id, code, fn, tests, ...extra });
     });
   },
 };
@@ -136,6 +137,17 @@ async function viewHome() {
     const f = fileInput.files[0]; if (!f) return;
     try { store.importJSON(await f.text()); alert("Progress imported."); viewHome(); } catch (e) { alert("Import failed: " + e.message); }
   });
+  const pkgBtn = h("button", {}, "Download numpy/pandas/sklearn for offline (about 36 MB)");
+  const pkgNote = h("p", { class: "muted" }, "Needed from Week 5. Do this once on Wi-Fi.");
+  pkgBtn.addEventListener("click", async () => {
+    pkgBtn.disabled = true;
+    try {
+      const wheels = await getJSON("pyodide/wheels.json");
+      let n = 0;
+      for (const w of wheels) { const r = await fetch("pyodide/" + w); await r.arrayBuffer(); pkgNote.textContent = `Downloading ${++n} of ${wheels.length}…`; }
+      pkgNote.textContent = "Done. Weeks 5 to 7 now work offline.";
+    } catch (e) { pkgNote.textContent = "Download failed: " + e.message; pkgBtn.disabled = false; }
+  });
   const offlineNote = h("p", { class: "muted", id: "offline-note" }, "");
   updateOfflineNote(offlineNote);
   const weeks = idx.weeks.map((w, wi) => h("section", { class: "card" },
@@ -154,6 +166,7 @@ async function viewHome() {
       h("div", { class: "row" },
         h("button", { onclick: () => downloadProgress() }, "Export progress"),
         h("button", { onclick: () => fileInput.click() }, "Import progress"), fileInput),
+      h("div", { class: "row" }, pkgBtn), pkgNote,
       h("p", { class: "muted" }, "iOS can clear stored data if you don't use the app for a while. Export your progress now and then.")),
     ...weeks);
 }
@@ -201,10 +214,10 @@ async function viewExercise(w, l, n) {
     doc: store.data.code[ex.id] ?? ex.starter,
     parent: editorHost,
     extensions: [
-      basicSetup, python(), keymap.of([indentWithTab]),
+      basicSetup, python(), keymap.of([indentWithTab]), matchMedia("(prefers-color-scheme: dark)").matches ? vscodeDark : vscodeLight,
       EditorView.contentAttributes.of({ autocapitalize: "off", autocorrect: "off", spellcheck: "false", autocomplete: "off" }),
       EditorView.updateListener.of((u) => { if (u.docChanged) { store.data.code[ex.id] = u.state.doc.toString(); store.save(); } }),
-      EditorView.theme({ "&": { fontSize: "15px" }, ".cm-scroller": { fontFamily: "ui-monospace, Menlo, monospace" } }),
+      EditorView.theme({ "&": { fontSize: "15px" }, ".cm-scroller": { fontFamily: "'Cascadia Code', Consolas, Menlo, 'SF Mono', monospace", lineHeight: "1.55" } }),
     ],
   });
   currentView = view; window.__view = view;
@@ -230,7 +243,7 @@ async function viewExercise(w, l, n) {
     const code = view.state.doc.toString();
     result.className = "result"; result.replaceChildren(h("p", { class: "muted" }, runner.ready ? "Running…" : "Loading Python (first time takes a few seconds)…"));
     let res;
-    try { res = await runner.run(code, ex.fn, all ? ex.tests : ex.tests.slice(0, 2)); }
+    try { res = await runner.run(code, ex.fn, all ? ex.tests : ex.tests.slice(0, 2), { packages: ex.packages || [], mode: ex.mode || "func", post: ex.post || null }); }
     catch (e) { result.replaceChildren(h("p", { class: "bad" }, "Could not start Python: " + e.message)); return; }
     renderResult(res, all);
   }
@@ -260,6 +273,7 @@ async function viewExercise(w, l, n) {
       }
     }
     if (res.stdout) kids.push(h("p", { class: "muted" }, "Printed output:"), h("pre", {}, res.stdout));
+    for (const b64 of res.images || []) kids.push(h("img", { class: "plot", src: "data:image/png;base64," + b64, alt: "plot" }));
     result.replaceChildren(...kids);
   }
   const toggle = (box) => { box.hidden = !box.hidden; };
@@ -276,7 +290,7 @@ async function viewExercise(w, l, n) {
       h("button", { onclick: () => { if (confirm("Reset to the starting code?")) { view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: ex.starter } }); } } }, "Reset")),
       status),
     hintBox, solBox, result);
-  runner.whenReady().then(() => (status.textContent = "")).catch(() => (status.textContent = "Python failed to load."));
+  runner.whenReady().then(() => (status.textContent = ex.packages && ex.packages.length ? "Python ready. First run loads " + ex.packages.join(", ") + "." : "")).catch(() => (status.textContent = "Python failed to load."));
   if (!runner.ready) status.textContent = "Loading Python…";
 }
 

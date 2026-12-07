@@ -1,0 +1,389 @@
+{
+ "title": "Classes",
+ "week": 3,
+ "lesson": 1,
+ "content": "## Why classes\n\nA class bundles **data** and the **functions that work on it**. In C you would use a `struct` plus functions that take a pointer to it. In Python:\n\n```python\nclass Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def dist_to_origin(self):\n        return (self.x ** 2 + self.y ** 2) ** 0.5\n\np = Point(3, 4)\np.x                    # 3\np.dist_to_origin()     # 5.0\n```\n\n- `__init__` runs when you create an object.\n- `self` is the object itself, always the first parameter of a method.\n- Each object has its own attributes.\n\n## In these exercises\n\nThe tests build your class with some arguments, then call methods in a list of steps. A step like `.balance` reads an attribute. If a method raises an exception the test records its name, so your errors must be the exact type the prompt names.",
+ "exercises": [
+  {
+   "id": "bank-account",
+   "title": "BankAccount",
+   "fn": "BankAccount",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `BankAccount(owner, balance=0)` with methods `deposit(amount)` and `withdraw(amount)` that update `self.balance` and return the new balance. `withdraw` raises `ValueError` if the amount is more than the balance.",
+   "starter": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        pass\n",
+   "hint": "Store `self.balance`. In `withdraw`, check first and `raise ValueError(\"insufficient funds\")`.",
+   "solution": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return self.balance\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError(\"insufficient funds\")\n        self.balance -= amount\n        return self.balance\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [
+       "Ann"
+      ],
+      [
+       [
+        "deposit",
+        [
+         100
+        ]
+       ],
+       [
+        "withdraw",
+        [
+         30
+        ]
+       ],
+       [
+        ".balance",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      100,
+      70,
+      70
+     ]
+    },
+    {
+     "args": [
+      [
+       "Bob",
+       50
+      ],
+      [
+       [
+        "withdraw",
+        [
+         80
+        ]
+       ],
+       [
+        "deposit",
+        [
+         5
+        ]
+       ],
+       [
+        "withdraw",
+        [
+         55
+        ]
+       ],
+       [
+        ".balance",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      "!ValueError",
+      55,
+      0,
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       "Cy"
+      ],
+      [
+       [
+        ".owner",
+        []
+       ],
+       [
+        ".balance",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      "Cy",
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       "Di",
+       10
+      ],
+      [
+       [
+        "withdraw",
+        [
+         10
+        ]
+       ],
+       [
+        "withdraw",
+        [
+         1
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      "!ValueError"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "point",
+   "title": "Point",
+   "fn": "Point",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `Point(x, y)` with `dist_to(other)` (Euclidean distance to another point, as a float rounded to 4 decimals) and `move(dx, dy)` that shifts the point and returns nothing. Tests pass the other point as `[x, y]` list, so build `Point(*other)` inside `dist_to` when `other` is a list.",
+   "starter": "class Point:\n    def __init__(self, x, y):\n        pass\n",
+   "hint": "`dist_to` can start with `if isinstance(other, list): other = Point(*other)`. Distance is `((dx)**2 + (dy)**2) ** 0.5`.",
+   "solution": "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def dist_to(self, other):\n        if isinstance(other, list):\n            other = Point(*other)\n        return round(((self.x - other.x) ** 2 + (self.y - other.y) ** 2) ** 0.5, 4)\n\n    def move(self, dx, dy):\n        self.x += dx\n        self.y += dy\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       [
+        "dist_to",
+        [
+         [
+          3,
+          4
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      5.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       [
+        "move",
+        [
+         2,
+         3
+        ]
+       ],
+       [
+        ".x",
+        []
+       ],
+       [
+        ".y",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      3,
+      4
+     ]
+    },
+    {
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       [
+        "dist_to",
+        [
+         [
+          1,
+          1
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      1.4142
+     ]
+    },
+    {
+     "args": [
+      [
+       -1,
+       -1
+      ],
+      [
+       [
+        "dist_to",
+        [
+         [
+          2,
+          3
+         ]
+        ]
+       ],
+       [
+        "move",
+        [
+         1,
+         1
+        ]
+       ],
+       [
+        "dist_to",
+        [
+         [
+          2,
+          3
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      5.0,
+      null,
+      3.6056
+     ]
+    }
+   ]
+  },
+  {
+   "id": "counter",
+   "title": "Counter",
+   "fn": "Counter",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `Counter()` starts at 0 with `inc()` (adds 1, returns the new value), `dec()` (subtracts 1, never below 0, returns the new value) and `reset()` (sets to 0, returns nothing).",
+   "starter": "class Counter:\n    def __init__(self):\n        pass\n",
+   "hint": "Keep `self.value`. In `dec`, only subtract when it is above 0.",
+   "solution": "class Counter:\n    def __init__(self):\n        self.value = 0\n\n    def inc(self):\n        self.value += 1\n        return self.value\n\n    def dec(self):\n        if self.value > 0:\n            self.value -= 1\n        return self.value\n\n    def reset(self):\n        self.value = 0\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [],
+      [
+       [
+        "inc",
+        []
+       ],
+       [
+        "inc",
+        []
+       ],
+       [
+        "dec",
+        []
+       ],
+       [
+        ".value",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      1,
+      1
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "dec",
+        []
+       ],
+       [
+        "dec",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "inc",
+        []
+       ],
+       [
+        "reset",
+        []
+       ],
+       [
+        ".value",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      null,
+      0
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "inc",
+        []
+       ],
+       [
+        "inc",
+        []
+       ],
+       [
+        "inc",
+        []
+       ],
+       [
+        "dec",
+        []
+       ],
+       [
+        "dec",
+        []
+       ],
+       [
+        "dec",
+        []
+       ],
+       [
+        "dec",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      2,
+      1,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

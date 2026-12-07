@@ -1,0 +1,237 @@
+{
+ "title": "Dataclasses and enums",
+ "week": 3,
+ "lesson": 5,
+ "content": "## dataclass: less boilerplate\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass\nclass Trade:\n    symbol: str\n    qty: float\n    price: float\n\nt = Trade(\"BTC\", 2, 65000)\nt.symbol        # \"BTC\"\nt               # Trade(symbol='BTC', qty=2, price=65000)\nt == Trade(\"BTC\", 2, 65000)   # True\n```\n\nYou get `__init__`, `__repr__` and `==` for free. Add defaults with `= value`. Use `frozen=True` to make it immutable.\n\n## Enums\n\nA fixed set of named options, safer than raw strings.\n\n```python\nfrom enum import Enum\n\nclass Side(Enum):\n    BUY = \"buy\"\n    SELL = \"sell\"\n\nSide(\"buy\")        # Side.BUY\nSide.BUY.value     # \"buy\"\n```\n\nCalling `Side(\"hold\")` raises `ValueError`, which is exactly the validation you want.",
+ "exercises": [
+  {
+   "id": "trade-dataclass",
+   "title": "Trade Dataclass",
+   "fn": "make_trade_summary",
+   "prompt": "Define a `@dataclass` called `Trade` with fields `symbol: str`, `qty: float`, `price: float` and a method `notional()` returning `qty * price`. Then write `make_trade_summary(rows)`: rows are `[symbol, qty, price]` lists. Return the list of notionals, built from `Trade` objects.",
+   "starter": "from dataclasses import dataclass\n\n\n@dataclass\nclass Trade:\n    pass\n\n\ndef make_trade_summary(rows):\n    pass\n",
+   "hint": "Fields go in the class body as `name: type`. Build `Trade(*row)` for each row.",
+   "solution": "from dataclasses import dataclass\n\n\n@dataclass\nclass Trade:\n    symbol: str\n    qty: float\n    price: float\n\n    def notional(self):\n        return self.qty * self.price\n\n\ndef make_trade_summary(rows):\n    return [Trade(*row).notional() for row in rows]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        "BTC",
+        2,
+        100
+       ],
+       [
+        "ETH",
+        1,
+        50
+       ]
+      ]
+     ],
+     "expected": [
+      200,
+      50
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       [
+        "A",
+        0.5,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      5.0
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "X",
+        3,
+        3
+       ],
+       [
+        "Y",
+        4,
+        4
+       ],
+       [
+        "Z",
+        5,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      9,
+      16,
+      25
+     ]
+    }
+   ]
+  },
+  {
+   "id": "side-enum",
+   "title": "Side Enum",
+   "fn": "parse_sides",
+   "prompt": "Define an `Enum` called `Side` with members `BUY = \"buy\"` and `SELL = \"sell\"`. Write `parse_sides(words)` that returns a list of `Side` member values converted by `Side(word)`, but returns `None` for any word that is not valid (catch the `ValueError`). Return the `.value` strings or `None`.",
+   "starter": "from enum import Enum\n\n\nclass Side(Enum):\n    pass\n\n\ndef parse_sides(words):\n    pass\n",
+   "hint": "`Side(word)` raises `ValueError` for unknown values. Return `Side(word).value` inside `try`.",
+   "solution": "from enum import Enum\n\n\nclass Side(Enum):\n    BUY = \"buy\"\n    SELL = \"sell\"\n\n\ndef parse_sides(words):\n    out = []\n    for w in words:\n        try:\n            out.append(Side(w).value)\n        except ValueError:\n            out.append(None)\n    return out\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "buy",
+       "sell"
+      ]
+     ],
+     "expected": [
+      "buy",
+      "sell"
+     ]
+    },
+    {
+     "args": [
+      [
+       "hold",
+       "buy"
+      ]
+     ],
+     "expected": [
+      null,
+      "buy"
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       "BUY",
+       "sell",
+       "x"
+      ]
+     ],
+     "expected": [
+      null,
+      "sell",
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sorted-trades",
+   "title": "Sorted Trades",
+   "fn": "sorted_trades",
+   "prompt": "Define a `@dataclass(order=True)` called `Trade` with fields `price: float` and `symbol: str` (in that order). Write `sorted_trades(rows)` where rows are `[symbol, price]`; return a list of `[symbol, price]` sorted by price, then symbol, using `sorted` on `Trade` objects.",
+   "starter": "from dataclasses import dataclass\n\n\n@dataclass(order=True)\nclass Trade:\n    pass\n\n\ndef sorted_trades(rows):\n    pass\n",
+   "hint": "With `order=True`, objects compare field by field in order. Build `Trade(price, symbol)` and convert back.",
+   "solution": "from dataclasses import dataclass\n\n\n@dataclass(order=True)\nclass Trade:\n    price: float\n    symbol: str\n\n\ndef sorted_trades(rows):\n    trades = sorted(Trade(price, symbol) for symbol, price in rows)\n    return [[t.symbol, t.price] for t in trades]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        "B",
+        2
+       ],
+       [
+        "A",
+        2
+       ],
+       [
+        "C",
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "C",
+       1
+      ],
+      [
+       "A",
+       2
+      ],
+      [
+       "B",
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       [
+        "Z",
+        9
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "Z",
+       9
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "x",
+        3
+       ],
+       [
+        "y",
+        1
+       ],
+       [
+        "z",
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "y",
+       1
+      ],
+      [
+       "z",
+       2
+      ],
+      [
+       "x",
+       3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

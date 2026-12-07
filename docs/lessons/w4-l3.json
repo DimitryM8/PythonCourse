@@ -1,0 +1,146 @@
+{
+ "title": "JSON",
+ "week": 4,
+ "lesson": 3,
+ "content": "## JSON is everywhere\n\nAPIs return JSON. It maps neatly to Python:\n\n| JSON | Python |\n|---|---|\n| object | dict |\n| array | list |\n| string, number | str, int/float |\n| true / false / null | True / False / None |\n\n```python\nimport json\n\ndata = json.loads('{\"symbol\": \"BTC\", \"price\": 65000}')\ndata[\"price\"]                 # 65000\ntext = json.dumps(data, indent=2)\n```\n\n`loads` / `dumps` work with strings. `load` / `dump` work with files.\n\n## Nested data\n\n```python\nresp = {\"result\": {\"items\": [{\"id\": 1}, {\"id\": 2}]}}\nresp[\"result\"][\"items\"][0][\"id\"]     # 1\nresp.get(\"error\", {}).get(\"code\")    # safe access\n```\n\nUse `.get()` when a key may be missing.",
+ "exercises": [
+  {
+   "id": "flatten-json",
+   "title": "Flatten Nested JSON",
+   "fn": "flatten",
+   "prompt": "Flatten a nested dict into one level. Join nested keys with a dot. Example: `{\"a\": {\"b\": 1}, \"c\": 2}` becomes `{\"a.b\": 1, \"c\": 2}`. Only dicts are flattened (lists stay as values).",
+   "starter": "def flatten(d, prefix=\"\"):\n    pass\n",
+   "hint": "Recurse: for each `k, v`, if `v` is a dict call `flatten(v, key + \".\")` and merge the result.",
+   "solution": "def flatten(d, prefix=\"\"):\n    out = {}\n    for k, v in d.items():\n        key = prefix + k\n        if isinstance(v, dict):\n            out.update(flatten(v, key + \".\"))\n        else:\n            out[key] = v\n    return out\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "a": {
+        "b": 1
+       },
+       "c": 2
+      }
+     ],
+     "expected": {
+      "a.b": 1,
+      "c": 2
+     }
+    },
+    {
+     "args": [
+      {}
+     ],
+     "expected": {}
+    },
+    {
+     "args": [
+      {
+       "x": {
+        "y": {
+         "z": 3
+        }
+       }
+      }
+     ],
+     "expected": {
+      "x.y.z": 3
+     }
+    },
+    {
+     "args": [
+      {
+       "a": [
+        1,
+        2
+       ],
+       "b": {
+        "c": null
+       }
+      }
+     ],
+     "expected": {
+      "a": [
+       1,
+       2
+      ],
+      "b.c": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "parse-api-response",
+   "title": "Parse API Response",
+   "fn": "parse_prices",
+   "prompt": "Given a JSON string like `{\"data\": [{\"symbol\": \"BTC\", \"price\": \"65000.5\"}], \"error\": null}`, return a dict of symbol to float price. If the `error` field is not null, return `None`. Missing `data` means an empty dict.",
+   "starter": "import json\n\n\ndef parse_prices(text):\n    pass\n",
+   "hint": "`json.loads(text)`, check `obj.get(\"error\")`, then build a dict comprehension over `obj.get(\"data\", [])`.",
+   "solution": "import json\n\n\ndef parse_prices(text):\n    obj = json.loads(text)\n    if obj.get(\"error\") is not None:\n        return None\n    return {row[\"symbol\"]: float(row[\"price\"]) for row in obj.get(\"data\", [])}\n",
+   "tests": [
+    {
+     "args": [
+      "{\"data\": [{\"symbol\": \"BTC\", \"price\": \"65000.5\"}, {\"symbol\": \"ETH\", \"price\": \"3200\"}], \"error\": null}"
+     ],
+     "expected": {
+      "BTC": 65000.5,
+      "ETH": 3200.0
+     }
+    },
+    {
+     "args": [
+      "{\"error\": \"rate limited\"}"
+     ],
+     "expected": null
+    },
+    {
+     "args": [
+      "{\"data\": [], \"error\": null}"
+     ],
+     "expected": {}
+    },
+    {
+     "args": [
+      "{\"error\": null}"
+     ],
+     "expected": {}
+    }
+   ]
+  },
+  {
+   "id": "json-roundtrip",
+   "title": "JSON Round Trip",
+   "fn": "reformat_json",
+   "prompt": "Given a JSON string, return it re-encoded with keys sorted and no extra spaces: `json.dumps(obj, sort_keys=True, separators=(\",\", \":\"))`.",
+   "starter": "import json\n\n\ndef reformat_json(text):\n    pass\n",
+   "hint": "`loads` then `dumps` with `sort_keys=True` and `separators=(\",\", \":\")`.",
+   "solution": "import json\n\n\ndef reformat_json(text):\n    return json.dumps(json.loads(text), sort_keys=True, separators=(\",\", \":\"))\n",
+   "tests": [
+    {
+     "args": [
+      "{\"b\": 1, \"a\": 2}"
+     ],
+     "expected": "{\"a\":2,\"b\":1}"
+    },
+    {
+     "args": [
+      "[1, 2, {\"z\": null, \"y\": true}]"
+     ],
+     "expected": "[1,2,{\"y\":true,\"z\":null}]"
+    },
+    {
+     "args": [
+      "{}"
+     ],
+     "expected": "{}"
+    },
+    {
+     "args": [
+      "{\"k\": \"v v\"}"
+     ],
+     "expected": "{\"k\":\"v v\"}"
+    }
+   ]
+  }
+ ]
+}

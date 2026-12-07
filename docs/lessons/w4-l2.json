@@ -1,0 +1,170 @@
+{
+ "title": "CSV",
+ "week": 4,
+ "lesson": 2,
+ "content": "## CSV basics\n\nA CSV file is rows of comma-separated values. Market data usually comes in this shape:\n\n```\ndate,open,high,low,close,volume\n2024-01-01,100,110,95,105,1200\n```\n\n```python\nimport csv, io\n\nreader = csv.DictReader(io.StringIO(text))   # or open(\"file.csv\")\nfor row in reader:\n    row[\"close\"]          # \"105\"  (always a string!)\n    float(row[\"close\"])   # 105.0\n```\n\n`DictReader` uses the header line as keys. **Everything arrives as text**, so convert to numbers yourself.\n\n## Writing CSV\n\n```python\nwriter = csv.writer(f)\nwriter.writerow([\"a\", \"b\"])\n```\n\nLibraries like pandas will do all of this in one line later, but you should know what is going on underneath.",
+ "exercises": [
+  {
+   "id": "parse-ohlcv",
+   "title": "Parse OHLCV Rows",
+   "fn": "parse_ohlcv",
+   "prompt": "Given CSV `text` with the header `date,open,high,low,close,volume`, return a list of dicts with `date` as a string and the other five fields as floats. Use `csv.DictReader` over `io.StringIO(text)`.",
+   "starter": "import csv\nimport io\n\n\ndef parse_ohlcv(text):\n    pass\n",
+   "hint": "Loop over the reader and convert with `float(row[key])`.",
+   "solution": "import csv\nimport io\n\n\ndef parse_ohlcv(text):\n    rows = []\n    for r in csv.DictReader(io.StringIO(text)):\n        rows.append({\"date\": r[\"date\"], **{k: float(r[k]) for k in (\"open\", \"high\", \"low\", \"close\", \"volume\")}})\n    return rows\n",
+   "tests": [
+    {
+     "args": [
+      "date,open,high,low,close,volume\n2024-01-01,100,110,95,105,1200\n2024-01-02,105,108,100,101,900\n"
+     ],
+     "expected": [
+      {
+       "date": "2024-01-01",
+       "open": 100.0,
+       "high": 110.0,
+       "low": 95.0,
+       "close": 105.0,
+       "volume": 1200.0
+      },
+      {
+       "date": "2024-01-02",
+       "open": 105.0,
+       "high": 108.0,
+       "low": 100.0,
+       "close": 101.0,
+       "volume": 900.0
+      }
+     ]
+    },
+    {
+     "args": [
+      "date,open,high,low,close,volume\n"
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      "date,open,high,low,close,volume\n2024-03-03,1.5,2.5,1.0,2.0,10"
+     ],
+     "expected": [
+      {
+       "date": "2024-03-03",
+       "open": 1.5,
+       "high": 2.5,
+       "low": 1.0,
+       "close": 2.0,
+       "volume": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "daily-return-csv",
+   "title": "Daily Return from CSV",
+   "fn": "daily_returns_from_csv",
+   "prompt": "Given CSV `text` with a header `date,close`, return a list of `[date, return]` for every day except the first, where return is `close / previous_close - 1` rounded to 4 decimals.",
+   "starter": "import csv\nimport io\n\n\ndef daily_returns_from_csv(text):\n    pass\n",
+   "hint": "Read the rows into a list first, then walk consecutive pairs with `zip(rows, rows[1:])`.",
+   "solution": "import csv\nimport io\n\n\ndef daily_returns_from_csv(text):\n    rows = list(csv.DictReader(io.StringIO(text)))\n    out = []\n    for prev, cur in zip(rows, rows[1:]):\n        out.append([cur[\"date\"], round(float(cur[\"close\"]) / float(prev[\"close\"]) - 1, 4)])\n    return out\n",
+   "tests": [
+    {
+     "args": [
+      "date,close\n2024-01-01,100\n2024-01-02,110\n2024-01-03,99\n"
+     ],
+     "expected": [
+      [
+       "2024-01-02",
+       0.1
+      ],
+      [
+       "2024-01-03",
+       -0.1
+      ]
+     ]
+    },
+    {
+     "args": [
+      "date,close\n2024-01-01,100\n"
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      "date,close\n"
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      "date,close\nd1,50\nd2,50\nd3,75\n"
+     ],
+     "expected": [
+      [
+       "d2",
+       0.0
+      ],
+      [
+       "d3",
+       0.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "csv-to-text",
+   "title": "Rows to CSV Text",
+   "fn": "rows_to_csv",
+   "prompt": "Given a list of header names and a list of rows (lists), return the CSV text produced by `csv.writer` into an `io.StringIO`. Use `lineterminator=\"\\n\"` so lines end with a plain newline.",
+   "starter": "import csv\nimport io\n\n\ndef rows_to_csv(header, rows):\n    pass\n",
+   "hint": "`csv.writer(buf, lineterminator=\"\\n\")`, `writerow(header)`, `writerows(rows)`, then `buf.getvalue()`.",
+   "solution": "import csv\nimport io\n\n\ndef rows_to_csv(header, rows):\n    buf = io.StringIO()\n    w = csv.writer(buf, lineterminator=\"\\n\")\n    w.writerow(header)\n    w.writerows(rows)\n    return buf.getvalue()\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "expected": "a,b\n1,2\n3,4\n"
+    },
+    {
+     "args": [
+      [
+       "x"
+      ],
+      []
+     ],
+     "expected": "x\n"
+    },
+    {
+     "args": [
+      [
+       "name",
+       "note"
+      ],
+      [
+       [
+        "bob",
+        "hi, there"
+       ]
+      ]
+     ],
+     "expected": "name,note\nbob,\"hi, there\"\n"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,247 @@
+{
+ "title": "HTTP and REST concepts",
+ "week": 4,
+ "lesson": 4,
+ "content": "## How APIs work\n\nAn API is a URL you send a request to; it replies with data, usually JSON.\n\n- **GET** reads data. **POST** sends data.\n- The URL has a path and optional **query parameters**: `https://api.example.com/candles?symbol=BTCUSDT&limit=100`\n- A **status code** tells you what happened: `200` OK, `404` not found, `429` too many requests (slow down), `500` server error.\n\n## With the requests library (in your capstone)\n\n```python\nimport requests\nr = requests.get(url, params={\"symbol\": \"BTCUSDT\"}, timeout=10)\nr.raise_for_status()\ndata = r.json()\n```\n\n## Pagination and rate limits\n\nBig results come in pages: each response includes a `next` cursor. Keep fetching until there is none. If you get `429`, wait and retry, with a longer delay each time (**backoff**).\n\n## Network code can't run here\n\nBrowsers block most real APIs from this app, and you will be offline sometimes. So these exercises use **recorded responses** passed in as data. The logic you write is exactly what you will use with real calls.",
+ "exercises": [
+  {
+   "id": "build-query-url",
+   "title": "Build Query URL",
+   "fn": "build_url",
+   "prompt": "Return `base` followed by `?` and the params as `key=value` pairs joined with `&`, in the order given (params is a list of `[key, value]` pairs). If there are no params return `base` unchanged. Do not worry about URL encoding.",
+   "starter": "def build_url(base, params):\n    pass\n",
+   "hint": "`\"&\".join(f\"{k}={v}\" for k, v in params)`.",
+   "solution": "def build_url(base, params):\n    if not params:\n        return base\n    return base + \"?\" + \"&\".join(f\"{k}={v}\" for k, v in params)\n",
+   "tests": [
+    {
+     "args": [
+      "https://api.x.com/candles",
+      [
+       [
+        "symbol",
+        "BTCUSDT"
+       ],
+       [
+        "limit",
+        100
+       ]
+      ]
+     ],
+     "expected": "https://api.x.com/candles?symbol=BTCUSDT&limit=100"
+    },
+    {
+     "args": [
+      "https://api.x.com/ping",
+      []
+     ],
+     "expected": "https://api.x.com/ping"
+    },
+    {
+     "args": [
+      "u",
+      [
+       [
+        "a",
+        1
+       ]
+      ]
+     ],
+     "expected": "u?a=1"
+    }
+   ]
+  },
+  {
+   "id": "handle-pagination",
+   "title": "Handle Pagination",
+   "fn": "collect_all",
+   "prompt": "`pages` is a dict mapping a cursor string to a response like `{\"items\": [...], \"next\": \"p2\"}` (`next` is `None` on the last page). Starting at cursor `start`, follow `next` until `None` and return all items in order as one list.",
+   "starter": "def collect_all(pages, start):\n    pass\n",
+   "hint": "Loop with `cursor = pages[cursor][\"next\"]` while the cursor is not `None`.",
+   "solution": "def collect_all(pages, start):\n    items = []\n    cursor = start\n    while cursor is not None:\n        page = pages[cursor]\n        items.extend(page[\"items\"])\n        cursor = page[\"next\"]\n    return items\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "p1": {
+        "items": [
+         1,
+         2
+        ],
+        "next": "p2"
+       },
+       "p2": {
+        "items": [
+         3
+        ],
+        "next": null
+       }
+      },
+      "p1"
+     ],
+     "expected": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "args": [
+      {
+       "a": {
+        "items": [],
+        "next": null
+       }
+      },
+      "a"
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      {
+       "x": {
+        "items": [
+         1
+        ],
+        "next": "y"
+       },
+       "y": {
+        "items": [
+         2
+        ],
+        "next": "z"
+       },
+       "z": {
+        "items": [
+         3,
+         4
+        ],
+        "next": null
+       }
+      },
+      "x"
+     ],
+     "expected": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "args": [
+      {
+       "x": {
+        "items": [
+         1
+        ],
+        "next": "y"
+       },
+       "y": {
+        "items": [
+         2
+        ],
+        "next": null
+       }
+      },
+      "y"
+     ],
+     "expected": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "retry-rate-limit",
+   "title": "Retry on Rate Limit",
+   "fn": "wait_schedule",
+   "prompt": "`statuses` is the list of HTTP status codes a server returns for successive attempts. Return the list of seconds you would wait before each retry. Start with `base` seconds and double each time. Stop at the first `200`. A `429` means retry; any other status stops immediately with no further waits. Give up after `max_tries` total attempts. Example: `([429, 429, 200], 1, 5)` gives `[1, 2]`.",
+   "starter": "def wait_schedule(statuses, base, max_tries):\n    pass\n",
+   "hint": "Loop over `statuses[:max_tries]`. After a 429 that is not the last allowed attempt, append the current delay and double it.",
+   "solution": "def wait_schedule(statuses, base, max_tries):\n    waits = []\n    delay = base\n    for i, s in enumerate(statuses[:max_tries]):\n        if s != 429:\n            break\n        if i + 1 < max_tries and i + 1 < len(statuses):\n            waits.append(delay)\n            delay *= 2\n    return waits\n",
+   "tests": [
+    {
+     "args": [
+      [
+       429,
+       429,
+       200
+      ],
+      1,
+      5
+     ],
+     "expected": [
+      1,
+      2
+     ]
+    },
+    {
+     "args": [
+      [
+       200
+      ],
+      1,
+      5
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       500
+      ],
+      2,
+      5
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       429,
+       429,
+       429,
+       429,
+       200
+      ],
+      1,
+      3
+     ],
+     "expected": [
+      1,
+      2
+     ]
+    },
+    {
+     "args": [
+      [
+       429,
+       200
+      ],
+      3,
+      5
+     ],
+     "expected": [
+      3
+     ]
+    },
+    {
+     "args": [
+      [
+       429,
+       429,
+       429
+      ],
+      1,
+      5
+     ],
+     "expected": [
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ ]
+}

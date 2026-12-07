@@ -16,9 +16,13 @@ const ready = init().catch((e) => postMessage({ type: "fatal", error: String(e) 
 onmessage = async (ev) => {
   await ready;
   if (!harness) return;
-  const { id, code, fn, tests } = ev.data;
+  const { id, code, fn, tests, packages, mode, post } = ev.data;
   try {
-    const res = harness(code, fn || null, py.toPy(tests || []), 2);
+    if (packages && packages.length) {
+      await py.loadPackage(packages);
+      if (packages.includes("matplotlib")) py.runPython("import os; os.environ['MPLBACKEND'] = 'Agg'");
+    }
+    const res = harness(code, fn || null, py.toPy(tests || []), 2, mode || "func", post || null);
     postMessage({ type: "result", id, result: JSON.parse(res) });
   } catch (e) {
     postMessage({ type: "result", id, result: { status: "error", error: String(e), stdout: "" } });

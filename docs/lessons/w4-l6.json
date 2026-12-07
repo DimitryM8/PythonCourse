@@ -1,0 +1,264 @@
+{
+ "title": "Mini challenge",
+ "week": 4,
+ "lesson": 6,
+ "content": "## Putting it together\n\nTime to combine everything from this week: loops, dicts, CSV and time handling. These two exercises are closer to real data tasks you will meet in the capstones.\n\n## Candles\n\nA **candle** (OHLC) summarizes prices in a time bucket: first price is the open, highest is the high, lowest is the low, last is the close.\n\n## Cleaning data\n\nReal data has bad rows: missing values, text where numbers should be, duplicates. A good cleaner never crashes on bad input, it skips or fixes it.\n\nTake your time, and use **Show hint** whenever you want.",
+ "exercises": [
+  {
+   "id": "candle-aggregator",
+   "title": "Candle Aggregator",
+   "fn": "aggregate_candles",
+   "prompt": "`ticks` is a list of `[timestamp_ms, price]` already sorted by time. Group them into candles of `bucket_ms` milliseconds (bucket start = `ts // bucket_ms * bucket_ms`). Return a list of `[bucket_start, open, high, low, close]` sorted by bucket start.",
+   "starter": "def aggregate_candles(ticks, bucket_ms):\n    pass\n",
+   "hint": "Keep a dict `bucket -> [open, high, low, close]`. For the first tick in a bucket set all four, otherwise update high, low and close.",
+   "solution": "def aggregate_candles(ticks, bucket_ms):\n    candles = {}\n    for ts, price in ticks:\n        b = ts // bucket_ms * bucket_ms\n        if b not in candles:\n            candles[b] = [price, price, price, price]\n        else:\n            c = candles[b]\n            c[1] = max(c[1], price)\n            c[2] = min(c[2], price)\n            c[3] = price\n    return [[b] + candles[b] for b in sorted(candles)]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        0,
+        10
+       ],
+       [
+        500,
+        12
+       ],
+       [
+        900,
+        9
+       ],
+       [
+        1000,
+        11
+       ],
+       [
+        1500,
+        13
+       ]
+      ],
+      1000
+     ],
+     "expected": [
+      [
+       0,
+       10,
+       12,
+       9,
+       9
+      ],
+      [
+       1000,
+       11,
+       13,
+       11,
+       13
+      ]
+     ]
+    },
+    {
+     "args": [
+      [],
+      1000
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       [
+        5,
+        1
+       ]
+      ],
+      10
+     ],
+     "expected": [
+      [
+       0,
+       1,
+       1,
+       1,
+       1
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        0,
+        5
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        3,
+        5
+       ]
+      ],
+      2
+     ],
+     "expected": [
+      [
+       0,
+       5,
+       5,
+       4,
+       4
+      ],
+      [
+       2,
+       6,
+       6,
+       5,
+       5
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        100,
+        1
+       ],
+       [
+        2100,
+        3
+       ]
+      ],
+      1000
+     ],
+     "expected": [
+      [
+       0,
+       1,
+       1,
+       1,
+       1
+      ],
+      [
+       2000,
+       3,
+       3,
+       3,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clean-bad-rows",
+   "title": "Clean Bad Rows",
+   "fn": "clean_rows",
+   "prompt": "`rows` is a list of `[date, price]` where `price` may be a number, a numeric string like `\"12.5\"`, `None`, or junk text. Return a list of `[date, float(price)]` keeping only rows with a valid price greater than 0, and drop duplicate dates (keep the first occurrence). Keep the original order.",
+   "starter": "def clean_rows(rows):\n    pass\n",
+   "hint": "Use `try: p = float(price) except (TypeError, ValueError): continue`. Track seen dates in a set.",
+   "solution": "def clean_rows(rows):\n    seen = set()\n    out = []\n    for date, price in rows:\n        try:\n            p = float(price)\n        except (TypeError, ValueError):\n            continue\n        if p <= 0 or date in seen:\n            continue\n        seen.add(date)\n        out.append([date, p])\n    return out\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        "d1",
+        "10"
+       ],
+       [
+        "d2",
+        null
+       ],
+       [
+        "d3",
+        "abc"
+       ],
+       [
+        "d4",
+        5
+       ],
+       [
+        "d1",
+        "99"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "d1",
+       10.0
+      ],
+      [
+       "d4",
+       5.0
+      ]
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       [
+        "a",
+        0
+       ],
+       [
+        "b",
+        -1
+       ],
+       [
+        "c",
+        "2.5"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "c",
+       2.5
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        "x",
+        "1"
+       ],
+       [
+        "x",
+        "2"
+       ],
+       [
+        "y",
+        "3"
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       "x",
+       1.0
+      ],
+      [
+       "y",
+       3.0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

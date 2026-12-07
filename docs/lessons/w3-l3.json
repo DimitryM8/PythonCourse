@@ -1,0 +1,403 @@
+{
+ "title": "Composition",
+ "week": 3,
+ "lesson": 3,
+ "content": "## Objects that contain objects\n\nReal programs combine small classes. A backtester has a `Portfolio` that holds `Position` objects, and logs `Trade` objects.\n\n```python\nclass Position:\n    def __init__(self, symbol, qty, entry_price):\n        self.symbol = symbol\n        self.qty = qty\n        self.entry_price = entry_price\n\n    def value(self, price):\n        return self.qty * price\n\nclass Account:\n    def __init__(self):\n        self.positions = []          # a list of Position objects\n\n    def open(self, symbol, qty, price):\n        self.positions.append(Position(symbol, qty, price))\n```\n\nPrefer \"has a\" (composition) over \"is a\" (inheritance) unless the \"is a\" relationship is really true.\n\n## Keeping the interface small\n\nOutside code should call a few clear methods (`open`, `total_value`) and not poke around in `positions` directly.",
+ "exercises": [
+  {
+   "id": "order-position",
+   "title": "Order and Position",
+   "fn": "Book",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `Book()` keeps open positions. `open(symbol, qty, price)` adds a position (qty > 0 means long). `total_cost()` returns the sum of `qty * price` over open positions. `value(prices)` takes a dict of symbol to current price and returns the total market value of positions (positions with no price count 0). `count()` returns the number of positions. Internally use a small `Position` class.",
+   "starter": "class Position:\n    pass\n\n\nclass Book:\n    def __init__(self):\n        pass\n",
+   "hint": "`Position` holds symbol, qty, price. `Book` keeps `self.positions` as a list.",
+   "solution": "class Position:\n    def __init__(self, symbol, qty, price):\n        self.symbol = symbol\n        self.qty = qty\n        self.price = price\n\n\nclass Book:\n    def __init__(self):\n        self.positions = []\n\n    def open(self, symbol, qty, price):\n        self.positions.append(Position(symbol, qty, price))\n\n    def total_cost(self):\n        return sum(p.qty * p.price for p in self.positions)\n\n    def value(self, prices):\n        return sum(p.qty * prices.get(p.symbol, 0) for p in self.positions)\n\n    def count(self):\n        return len(self.positions)\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [],
+      [
+       [
+        "open",
+        [
+         "BTC",
+         2,
+         100
+        ]
+       ],
+       [
+        "open",
+        [
+         "ETH",
+         10,
+         5
+        ]
+       ],
+       [
+        "total_cost",
+        []
+       ],
+       [
+        "count",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      250,
+      2
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "open",
+        [
+         "A",
+         1,
+         10
+        ]
+       ],
+       [
+        "value",
+        [
+         {
+          "A": 15
+         }
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      15
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "open",
+        [
+         "A",
+         1,
+         10
+        ]
+       ],
+       [
+        "open",
+        [
+         "B",
+         2,
+         3
+        ]
+       ],
+       [
+        "value",
+        [
+         {
+          "A": 20
+         }
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      20
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "count",
+        []
+       ],
+       [
+        "total_cost",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trade-log",
+   "title": "Trade Log",
+   "fn": "TradeLog",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `TradeLog()` with `record(symbol, side, qty, price)` (side is `\"buy\"` or `\"sell\"`, anything else raises `ValueError`), `count()`, `net_cash()` (sells add `qty*price`, buys subtract) and `symbols()` returning the sorted unique symbols traded.",
+   "starter": "class TradeLog:\n    def __init__(self):\n        pass\n",
+   "hint": "Store each trade as a tuple or small dict in a list.",
+   "solution": "class TradeLog:\n    def __init__(self):\n        self.trades = []\n\n    def record(self, symbol, side, qty, price):\n        if side not in (\"buy\", \"sell\"):\n            raise ValueError(\"bad side\")\n        self.trades.append((symbol, side, qty, price))\n\n    def count(self):\n        return len(self.trades)\n\n    def net_cash(self):\n        total = 0\n        for _, side, qty, price in self.trades:\n            total += qty * price if side == \"sell\" else -qty * price\n        return total\n\n    def symbols(self):\n        return sorted({t[0] for t in self.trades})\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [],
+      [
+       [
+        "record",
+        [
+         "BTC",
+         "buy",
+         1,
+         100
+        ]
+       ],
+       [
+        "record",
+        [
+         "BTC",
+         "sell",
+         1,
+         120
+        ]
+       ],
+       [
+        "net_cash",
+        []
+       ],
+       [
+        "count",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      20,
+      2
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "record",
+        [
+         "X",
+         "hold",
+         1,
+         1
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "!ValueError"
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "record",
+        [
+         "B",
+         "buy",
+         2,
+         5
+        ]
+       ],
+       [
+        "record",
+        [
+         "A",
+         "buy",
+         1,
+         5
+        ]
+       ],
+       [
+        "symbols",
+        []
+       ],
+       [
+        "net_cash",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      [
+       "A",
+       "B"
+      ],
+      -15
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "net_cash",
+        []
+       ],
+       [
+        "symbols",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      []
+     ]
+    }
+   ]
+  },
+  {
+   "id": "inventory",
+   "title": "Inventory",
+   "fn": "Inventory",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `Inventory()` with `add(name, qty)`, `remove(name, qty)` (raises `ValueError` if there is not enough) and `report()` returning a sorted list of `[name, qty]` pairs, leaving out items with quantity 0.",
+   "starter": "class Inventory:\n    def __init__(self):\n        pass\n",
+   "hint": "A dict `name -> qty` works. Sort with `sorted(d.items())` and convert to lists.",
+   "solution": "class Inventory:\n    def __init__(self):\n        self.stock = {}\n\n    def add(self, name, qty):\n        self.stock[name] = self.stock.get(name, 0) + qty\n\n    def remove(self, name, qty):\n        if self.stock.get(name, 0) < qty:\n            raise ValueError(\"not enough\")\n        self.stock[name] -= qty\n\n    def report(self):\n        return [[k, v] for k, v in sorted(self.stock.items()) if v > 0]\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [],
+      [
+       [
+        "add",
+        [
+         "b",
+         2
+        ]
+       ],
+       [
+        "add",
+        [
+         "a",
+         1
+        ]
+       ],
+       [
+        "report",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      [
+       [
+        "a",
+        1
+       ],
+       [
+        "b",
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "remove",
+        [
+         "x",
+         1
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "!ValueError"
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "add",
+        [
+         "a",
+         3
+        ]
+       ],
+       [
+        "remove",
+        [
+         "a",
+         3
+        ]
+       ],
+       [
+        "report",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      []
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "add",
+        [
+         "a",
+         3
+        ]
+       ],
+       [
+        "remove",
+        [
+         "a",
+         1
+        ]
+       ],
+       [
+        "report",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      [
+       [
+        "a",
+        2
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

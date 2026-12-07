@@ -1,0 +1,171 @@
+{
+ "title": "args/kwargs and scope",
+ "week": 2,
+ "lesson": 2,
+ "content": "## *args and **kwargs\n\n```python\ndef total(*nums):        # nums is a tuple\n    return sum(nums)\n\ntotal(1, 2, 3)           # 6\n\ndef show(**opts):        # opts is a dict\n    return opts\n\nshow(a=1, b=2)           # {\"a\": 1, \"b\": 2}\n```\n\nYou can also **unpack** when calling: `total(*[1, 2, 3])` and `show(**{\"a\": 1})`.\n\n## Scope\n\nVariables assigned inside a function are local. Reading a global is fine, but assigning to it creates a new local unless you write `global x` (avoid it; pass values in and return results instead).\n\n```python\nrate = 0.1\ndef fee(x):\n    return x * rate     # reads global rate, fine\n```\n\n## Default argument gotcha\n\nNever use a mutable default like `def f(items=[])`. Use `None` and create the list inside.",
+ "exercises": [
+  {
+   "id": "variadic-mean",
+   "title": "Variadic Mean",
+   "fn": "variadic_mean",
+   "prompt": "Write `variadic_mean(*nums)` returning the average of all arguments, or `0` if there are none.",
+   "starter": "def variadic_mean(*nums):\n    pass\n",
+   "hint": "`len(nums)` works on the tuple. Guard against zero arguments.",
+   "solution": "def variadic_mean(*nums):\n    if not nums:\n        return 0\n    return sum(nums) / len(nums)\n",
+   "tests": [
+    {
+     "args": [
+      1,
+      2,
+      3
+     ],
+     "expected": 2.0
+    },
+    {
+     "args": [
+      10
+     ],
+     "expected": 10.0
+    },
+    {
+     "args": [],
+     "expected": 0
+    },
+    {
+     "args": [
+      2,
+      4,
+      6,
+      8
+     ],
+     "expected": 5.0
+    },
+    {
+     "args": [
+      1.5,
+      2.5
+     ],
+     "expected": 2.0
+    }
+   ]
+  },
+  {
+   "id": "apply-fee",
+   "title": "Apply Fee",
+   "fn": "apply_fee",
+   "prompt": "Write `apply_fee(amount, fees)` where `fees` is a dict of fee name to percentage (e.g. `{\"exchange\": 0.1}` means 0.1%). Return `amount` minus all fees, where each fee is `amount * pct / 100`.",
+   "starter": "def apply_fee(amount, fees):\n    pass\n",
+   "hint": "`sum(fees.values())` adds up the percentages.",
+   "solution": "def apply_fee(amount, fees):\n    return amount - amount * sum(fees.values()) / 100\n",
+   "tests": [
+    {
+     "args": [
+      1000,
+      {}
+     ],
+     "expected": 1000.0
+    },
+    {
+     "args": [
+      1000,
+      {
+       "exchange": 0.1
+      }
+     ],
+     "expected": 999.0
+    },
+    {
+     "args": [
+      200,
+      {
+       "a": 1,
+       "b": 2.5
+      }
+     ],
+     "expected": 193.0
+    },
+    {
+     "args": [
+      0,
+      {
+       "a": 5
+      }
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      50,
+      {
+       "fee": 10
+      }
+     ],
+     "expected": 45.0
+    }
+   ]
+  },
+  {
+   "id": "merge-dicts",
+   "title": "Merge Settings",
+   "fn": "merge_settings",
+   "prompt": "Return a new dict with all keys of `defaults`, overridden by keys from `overrides`. Do not modify the inputs.",
+   "starter": "def merge_settings(defaults, overrides):\n    pass\n",
+   "hint": "`{**defaults, **overrides}` unpacks both into a new dict.",
+   "solution": "def merge_settings(defaults, overrides):\n    return {**defaults, **overrides}\n",
+   "tests": [
+    {
+     "args": [
+      {
+       "a": 1,
+       "b": 2
+      },
+      {
+       "b": 3
+      }
+     ],
+     "expected": {
+      "a": 1,
+      "b": 3
+     }
+    },
+    {
+     "args": [
+      {},
+      {
+       "x": 1
+      }
+     ],
+     "expected": {
+      "x": 1
+     }
+    },
+    {
+     "args": [
+      {
+       "x": 1
+      },
+      {}
+     ],
+     "expected": {
+      "x": 1
+     }
+    },
+    {
+     "args": [
+      {
+       "a": 1
+      },
+      {
+       "a": 2,
+       "c": 3
+      }
+     ],
+     "expected": {
+      "a": 2,
+      "c": 3
+     }
+    }
+   ]
+  }
+ ]
+}

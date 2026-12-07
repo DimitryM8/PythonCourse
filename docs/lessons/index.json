@@ -122,27 +122,111 @@
    "lessons": [
     {
      "title": "Functions",
-     "file": null
+     "file": "w2-l1.json",
+     "exercises": [
+      {
+       "id": "compound-interest",
+       "title": "Compound Interest"
+      },
+      {
+       "id": "clamp",
+       "title": "Clamp"
+      },
+      {
+       "id": "is-prime",
+       "title": "Is Prime"
+      }
+     ]
     },
     {
      "title": "args/kwargs and scope",
-     "file": null
+     "file": "w2-l2.json",
+     "exercises": [
+      {
+       "id": "variadic-mean",
+       "title": "Variadic Mean"
+      },
+      {
+       "id": "apply-fee",
+       "title": "Apply Fee"
+      },
+      {
+       "id": "merge-dicts",
+       "title": "Merge Settings"
+      }
+     ]
     },
     {
      "title": "Comprehensions",
-     "file": null
+     "file": "w2-l3.json",
+     "exercises": [
+      {
+       "id": "squares-of-evens",
+       "title": "Squares of Evens"
+      },
+      {
+       "id": "filter-positive-returns",
+       "title": "Filter Positive Returns"
+      },
+      {
+       "id": "dict-from-lists",
+       "title": "Dict from Two Lists"
+      }
+     ]
     },
     {
      "title": "Sorting, lambda, zip",
-     "file": null
+     "file": "w2-l4.json",
+     "exercises": [
+      {
+       "id": "sort-by-key",
+       "title": "Sort by Key"
+      },
+      {
+       "id": "top-k-symbols",
+       "title": "Top-K Symbols"
+      },
+      {
+       "id": "pairwise-differences",
+       "title": "Pairwise Differences"
+      }
+     ]
     },
     {
      "title": "Exceptions",
-     "file": null
+     "file": "w2-l5.json",
+     "exercises": [
+      {
+       "id": "safe-divide",
+       "title": "Safe Divide"
+      },
+      {
+       "id": "parse-int-safely",
+       "title": "Parse Int Safely"
+      },
+      {
+       "id": "validate-order",
+       "title": "Validate Order"
+      }
+     ]
     },
     {
      "title": "Algorithms",
-     "file": null
+     "file": "w2-l6.json",
+     "exercises": [
+      {
+       "id": "valid-parentheses",
+       "title": "Valid Parentheses"
+      },
+      {
+       "id": "simple-moving-average",
+       "title": "Simple Moving Average"
+      },
+      {
+       "id": "best-time-to-buy",
+       "title": "Best Time to Buy and Sell Stock"
+      }
+     ]
     }
    ]
   },
@@ -151,27 +235,111 @@
    "lessons": [
     {
      "title": "Classes",
-     "file": null
+     "file": "w3-l1.json",
+     "exercises": [
+      {
+       "id": "bank-account",
+       "title": "BankAccount"
+      },
+      {
+       "id": "point",
+       "title": "Point"
+      },
+      {
+       "id": "counter",
+       "title": "Counter"
+      }
+     ]
     },
     {
      "title": "Methods and state",
-     "file": null
+     "file": "w3-l2.json",
+     "exercises": [
+      {
+       "id": "portfolio",
+       "title": "Portfolio"
+      },
+      {
+       "id": "stack-class",
+       "title": "Stack"
+      },
+      {
+       "id": "running-stats",
+       "title": "RunningStats"
+      }
+     ]
     },
     {
      "title": "Composition",
-     "file": null
+     "file": "w3-l3.json",
+     "exercises": [
+      {
+       "id": "order-position",
+       "title": "Order and Position"
+      },
+      {
+       "id": "trade-log",
+       "title": "Trade Log"
+      },
+      {
+       "id": "inventory",
+       "title": "Inventory"
+      }
+     ]
     },
     {
      "title": "Inheritance and Strategy pattern",
-     "file": null
+     "file": "w3-l4.json",
+     "exercises": [
+      {
+       "id": "base-strategy",
+       "title": "Base Strategy"
+      },
+      {
+       "id": "momentum-strategy",
+       "title": "Momentum Strategy"
+      },
+      {
+       "id": "sma-crossover-strategy",
+       "title": "MovingAverage Strategy"
+      }
+     ]
     },
     {
      "title": "Dataclasses and enums",
-     "file": null
+     "file": "w3-l5.json",
+     "exercises": [
+      {
+       "id": "trade-dataclass",
+       "title": "Trade Dataclass"
+      },
+      {
+       "id": "side-enum",
+       "title": "Side Enum"
+      },
+      {
+       "id": "sorted-trades",
+       "title": "Sorted Trades"
+      }
+     ]
     },
     {
      "title": "Modules and stdlib",
-     "file": null
+     "file": "w3-l6.json",
+     "exercises": [
+      {
+       "id": "parse-dates",
+       "title": "Parse Dates"
+      },
+      {
+       "id": "defaultdict-grouping",
+       "title": "defaultdict Grouping"
+      },
+      {
+       "id": "sliding-pairs",
+       "title": "Sliding Pairs"
+      }
+     ]
     }
    ]
   },
@@ -180,27 +348,107 @@
    "lessons": [
     {
      "title": "Text files",
-     "file": null
+     "file": "w4-l1.json",
+     "exercises": [
+      {
+       "id": "count-lines",
+       "title": "Count Lines"
+      },
+      {
+       "id": "write-report",
+       "title": "Write Report"
+      },
+      {
+       "id": "append-log",
+       "title": "Append Log"
+      }
+     ]
     },
     {
      "title": "CSV",
-     "file": null
+     "file": "w4-l2.json",
+     "exercises": [
+      {
+       "id": "parse-ohlcv",
+       "title": "Parse OHLCV Rows"
+      },
+      {
+       "id": "daily-return-csv",
+       "title": "Daily Return from CSV"
+      },
+      {
+       "id": "csv-to-text",
+       "title": "Rows to CSV Text"
+      }
+     ]
     },
     {
      "title": "JSON",
-     "file": null
+     "file": "w4-l3.json",
+     "exercises": [
+      {
+       "id": "flatten-json",
+       "title": "Flatten Nested JSON"
+      },
+      {
+       "id": "parse-api-response",
+       "title": "Parse API Response"
+      },
+      {
+       "id": "json-roundtrip",
+       "title": "JSON Round Trip"
+      }
+     ]
     },
     {
      "title": "HTTP and REST concepts",
-     "file": null
+     "file": "w4-l4.json",
+     "exercises": [
+      {
+       "id": "build-query-url",
+       "title": "Build Query URL"
+      },
+      {
+       "id": "handle-pagination",
+       "title": "Handle Pagination"
+      },
+      {
+       "id": "retry-rate-limit",
+       "title": "Retry on Rate Limit"
+      }
+     ]
     },
     {
      "title": "Timestamps",
-     "file": null
+     "file": "w4-l5.json",
+     "exercises": [
+      {
+       "id": "epoch-to-date",
+       "title": "Epoch ms to Date"
+      },
+      {
+       "id": "group-ticks-by-hour",
+       "title": "Group Ticks by Hour"
+      },
+      {
+       "id": "seconds-between",
+       "title": "Duration Text"
+      }
+     ]
     },
     {
      "title": "Mini challenge",
-     "file": null
+     "file": "w4-l6.json",
+     "exercises": [
+      {
+       "id": "candle-aggregator",
+       "title": "Candle Aggregator"
+      },
+      {
+       "id": "clean-bad-rows",
+       "title": "Clean Bad Rows"
+      }
+     ]
     }
    ]
   },

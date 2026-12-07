@@ -1,0 +1,413 @@
+{
+ "title": "Methods and state",
+ "week": 3,
+ "lesson": 2,
+ "content": "## Objects remember things\n\nAttributes persist between method calls. That is the whole point: a `Portfolio` object keeps its cash and holdings as you buy and sell.\n\n```python\nclass Cart:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, qty=1):\n        self.items[name] = self.items.get(name, 0) + qty\n```\n\n## __repr__ and properties\n\n`__repr__` controls how an object prints, useful when debugging.\n\n```python\ndef __repr__(self):\n    return f\"Cart({self.items})\"\n```\n\nA `@property` is a method you read like an attribute:\n\n```python\n@property\ndef total_items(self):\n    return sum(self.items.values())\n```\n\n## Don't mutate the arguments you are given\n\nPrefer copying lists and dicts you store (`list(x)`, `dict(x)`) so outside code can't change your object's state by accident.",
+ "exercises": [
+  {
+   "id": "portfolio",
+   "title": "Portfolio",
+   "fn": "Portfolio",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `Portfolio(cash)` with `buy(symbol, qty, price)` and `sell(symbol, qty, price)`. `buy` costs `qty * price` from cash and raises `ValueError` if cash is not enough. `sell` adds cash and raises `ValueError` if you hold fewer than `qty`. Attributes: `cash` and `holdings` (dict symbol to quantity, remove a symbol when its quantity hits 0).",
+   "starter": "class Portfolio:\n    def __init__(self, cash):\n        pass\n",
+   "hint": "Check the error cases first, then update `self.cash` and `self.holdings`. Use `holdings.get(symbol, 0)`.",
+   "solution": "class Portfolio:\n    def __init__(self, cash):\n        self.cash = cash\n        self.holdings = {}\n\n    def buy(self, symbol, qty, price):\n        cost = qty * price\n        if cost > self.cash:\n            raise ValueError(\"not enough cash\")\n        self.cash -= cost\n        self.holdings[symbol] = self.holdings.get(symbol, 0) + qty\n\n    def sell(self, symbol, qty, price):\n        if self.holdings.get(symbol, 0) < qty:\n            raise ValueError(\"not enough shares\")\n        self.holdings[symbol] -= qty\n        if self.holdings[symbol] == 0:\n            del self.holdings[symbol]\n        self.cash += qty * price\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [
+       1000
+      ],
+      [
+       [
+        "buy",
+        [
+         "BTC",
+         2,
+         100
+        ]
+       ],
+       [
+        ".cash",
+        []
+       ],
+       [
+        ".holdings",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      800,
+      {
+       "BTC": 2
+      }
+     ]
+    },
+    {
+     "args": [
+      [
+       100
+      ],
+      [
+       [
+        "buy",
+        [
+         "ETH",
+         1,
+         500
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "!ValueError"
+     ]
+    },
+    {
+     "args": [
+      [
+       1000
+      ],
+      [
+       [
+        "buy",
+        [
+         "A",
+         5,
+         10
+        ]
+       ],
+       [
+        "sell",
+        [
+         "A",
+         5,
+         12
+        ]
+       ],
+       [
+        ".cash",
+        []
+       ],
+       [
+        ".holdings",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      1010,
+      {}
+     ]
+    },
+    {
+     "args": [
+      [
+       500
+      ],
+      [
+       [
+        "sell",
+        [
+         "X",
+         1,
+         1
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "!ValueError"
+     ]
+    },
+    {
+     "args": [
+      [
+       1000
+      ],
+      [
+       [
+        "buy",
+        [
+         "A",
+         3,
+         10
+        ]
+       ],
+       [
+        "sell",
+        [
+         "A",
+         1,
+         20
+        ]
+       ],
+       [
+        ".holdings",
+        []
+       ],
+       [
+        ".cash",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      {
+       "A": 2
+      },
+      990
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stack-class",
+   "title": "Stack",
+   "fn": "Stack",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `Stack()` with `push(x)`, `pop()` (returns the top item, raises `IndexError` if empty), `peek()` (top item without removing, raises `IndexError` if empty) and a `size()` method.",
+   "starter": "class Stack:\n    def __init__(self):\n        pass\n",
+   "hint": "Wrap a list in `self._items`. `list.pop()` already raises `IndexError` when empty; for `peek` check yourself.",
+   "solution": "class Stack:\n    def __init__(self):\n        self._items = []\n\n    def push(self, x):\n        self._items.append(x)\n\n    def pop(self):\n        return self._items.pop()\n\n    def peek(self):\n        if not self._items:\n            raise IndexError(\"empty\")\n        return self._items[-1]\n\n    def size(self):\n        return len(self._items)\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [],
+      [
+       [
+        "push",
+        [
+         1
+        ]
+       ],
+       [
+        "push",
+        [
+         2
+        ]
+       ],
+       [
+        "peek",
+        []
+       ],
+       [
+        "pop",
+        []
+       ],
+       [
+        "size",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      2,
+      2,
+      1
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "pop",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      "!IndexError"
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "peek",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      "!IndexError"
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "push",
+        [
+         "a"
+        ]
+       ],
+       [
+        "pop",
+        []
+       ],
+       [
+        "pop",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      "a",
+      "!IndexError"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "running-stats",
+   "title": "RunningStats",
+   "fn": "RunningStats",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `RunningStats()` with `add(x)` and read-only values via methods `count()`, `mean()` (0 if empty) and `max()` (None if empty). Mean rounded to 4 decimals.",
+   "starter": "class RunningStats:\n    def __init__(self):\n        pass\n",
+   "hint": "Store `self._values` as a list, or keep a count and total.",
+   "solution": "class RunningStats:\n    def __init__(self):\n        self._values = []\n\n    def add(self, x):\n        self._values.append(x)\n\n    def count(self):\n        return len(self._values)\n\n    def mean(self):\n        if not self._values:\n            return 0\n        return round(sum(self._values) / len(self._values), 4)\n\n    def max(self):\n        return max(self._values) if self._values else None\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [],
+      [
+       [
+        "mean",
+        []
+       ],
+       [
+        "max",
+        []
+       ],
+       [
+        "count",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      null,
+      0
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "add",
+        [
+         3
+        ]
+       ],
+       [
+        "add",
+        [
+         5
+        ]
+       ],
+       [
+        "mean",
+        []
+       ],
+       [
+        "max",
+        []
+       ],
+       [
+        "count",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      4.0,
+      5,
+      2
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "add",
+        [
+         -1
+        ]
+       ],
+       [
+        "add",
+        [
+         -2
+        ]
+       ],
+       [
+        "max",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      -1
+     ]
+    },
+    {
+     "args": [
+      [],
+      [
+       [
+        "add",
+        [
+         1
+        ]
+       ],
+       [
+        "add",
+        [
+         2
+        ]
+       ],
+       [
+        "add",
+        [
+         2
+        ]
+       ],
+       [
+        "mean",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      1.6667
+     ]
+    }
+   ]
+  }
+ ]
+}

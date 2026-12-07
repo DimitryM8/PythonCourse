@@ -1,0 +1,242 @@
+{
+ "title": "Algorithms",
+ "week": 2,
+ "lesson": 6,
+ "content": "## Thinking about speed\n\nFor LeetCode-style problems, ask: how does the work grow with the input size `n`?\n\n- A single loop is O(n).\n- A loop inside a loop is O(n\u00b2). Fine for 1,000 items, slow for 1,000,000.\n- A dict or set lookup is O(1) on average, which is why they speed up many solutions.\n- Sorting is O(n log n).\n\n## Common patterns\n\n- **Stack**: a list with `append` and `pop`. Great for matching brackets and undo.\n- **Sliding window**: keep a running sum, add the new element, drop the old one.\n- **One pass with a running best**: track the minimum seen so far, update the best answer each step.\n\nThese patterns show up everywhere, including in backtesting code.",
+ "exercises": [
+  {
+   "id": "valid-parentheses",
+   "title": "Valid Parentheses",
+   "fn": "valid_parentheses",
+   "prompt": "Given a string of `()[]{}` characters, return `True` if every bracket is closed by the right type in the right order.",
+   "starter": "def valid_parentheses(s):\n    pass\n",
+   "hint": "Push opening brackets on a stack. For a closing bracket the top of the stack must be its partner.",
+   "solution": "def valid_parentheses(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for ch in s:\n        if ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n        else:\n            stack.append(ch)\n    return not stack\n",
+   "tests": [
+    {
+     "args": [
+      "()"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "()[]{}"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "(]"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "([)]"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "{[]}"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "(("
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "]"
+     ],
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "simple-moving-average",
+   "title": "Simple Moving Average",
+   "fn": "simple_moving_average",
+   "prompt": "Return the list of simple moving averages of window size `k` over `prices` (one value per full window, rounded to 4 decimals). Use a running sum to do it in O(n). If `k > len(prices)` return `[]`.",
+   "starter": "def simple_moving_average(prices, k):\n    pass\n",
+   "hint": "Keep `window_sum`; add `prices[i]`, subtract `prices[i - k]` once `i >= k`.",
+   "solution": "def simple_moving_average(prices, k):\n    out = []\n    window_sum = 0.0\n    for i, p in enumerate(prices):\n        window_sum += p\n        if i >= k:\n            window_sum -= prices[i - k]\n        if i >= k - 1:\n            out.append(round(window_sum / k, 4))\n    return out\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      2.0,
+      3.0,
+      4.0
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       20
+      ],
+      2
+     ],
+     "expected": [
+      15.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      3
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       5,
+       5,
+       5,
+       5
+      ],
+      1
+     ],
+     "expected": [
+      5.0,
+      5.0,
+      5.0,
+      5.0
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       102,
+       101,
+       105,
+       107,
+       110
+      ],
+      4
+     ],
+     "expected": [
+      102.0,
+      103.75,
+      105.75
+     ]
+    },
+    {
+     "args": [
+      [],
+      2
+     ],
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "best-time-to-buy",
+   "title": "Best Time to Buy and Sell Stock",
+   "fn": "max_profit",
+   "prompt": "Given daily `prices`, return the maximum profit from one buy followed by one later sell. If no profit is possible, return 0.",
+   "starter": "def max_profit(prices):\n    pass\n",
+   "hint": "Track the lowest price so far and the best `price - lowest` seen.",
+   "solution": "def max_profit(prices):\n    lowest = float('inf')\n    best = 0\n    for p in prices:\n        lowest = min(lowest, p)\n        best = max(best, p - lowest)\n    return best\n",
+   "tests": [
+    {
+     "args": [
+      [
+       7,
+       1,
+       5,
+       3,
+       6,
+       4
+      ]
+     ],
+     "expected": 5
+    },
+    {
+     "args": [
+      [
+       7,
+       6,
+       4,
+       3,
+       1
+      ]
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [
+       2
+      ]
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     ],
+     "expected": 4
+    },
+    {
+     "args": [
+      [
+       3,
+       3,
+       3
+      ]
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [
+       2,
+       4,
+       1,
+       7
+      ]
+     ],
+     "expected": 6
+    }
+   ]
+  }
+ ]
+}

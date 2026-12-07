@@ -1,0 +1,208 @@
+{
+ "title": "Comprehensions",
+ "week": 2,
+ "lesson": 3,
+ "content": "## List comprehensions\n\nA compact way to build lists:\n\n```python\n[x * x for x in range(5)]              # [0, 1, 4, 9, 16]\n[x for x in nums if x > 0]             # filter\n[len(w) for w in words]                # transform\n```\n\nRead it as: \"give me `x*x` for each `x` in the range\".\n\n## Dict and set comprehensions\n\n```python\n{w: len(w) for w in words}\n{x % 3 for x in nums}\n```\n\n## When not to use them\n\nIf it needs more than one `if` or a nested loop that is hard to read, write a normal `for` loop. Clarity beats cleverness.",
+ "exercises": [
+  {
+   "id": "squares-of-evens",
+   "title": "Squares of Evens",
+   "fn": "squares_of_evens",
+   "prompt": "Return a list of the squares of the even numbers in `nums`, in order.",
+   "starter": "def squares_of_evens(nums):\n    pass\n",
+   "hint": "`[x * x for x in nums if x % 2 == 0]`",
+   "solution": "def squares_of_evens(nums):\n    return [x * x for x in nums if x % 2 == 0]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "expected": [
+      4,
+      16
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       1,
+       3,
+       5
+      ]
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       2,
+       4,
+       6,
+       8
+      ]
+     ],
+     "expected": [
+      4,
+      16,
+      36,
+      64
+     ]
+    },
+    {
+     "args": [
+      [
+       -2,
+       -1,
+       0
+      ]
+     ],
+     "expected": [
+      4,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "filter-positive-returns",
+   "title": "Filter Positive Returns",
+   "fn": "positive_returns",
+   "prompt": "Return only the returns greater than 0, rounded to 2 decimals.",
+   "starter": "def positive_returns(returns):\n    pass\n",
+   "hint": "Combine `if r > 0` with `round(r, 2)` in a comprehension.",
+   "solution": "def positive_returns(returns):\n    return [round(r, 2) for r in returns if r > 0]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       0.012,
+       -0.03,
+       0.0,
+       0.5
+      ]
+     ],
+     "expected": [
+      0.01,
+      0.5
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       -1,
+       -2
+      ]
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       0.001,
+       0.004
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1.234,
+       2.345
+      ]
+     ],
+     "expected": [
+      1.23,
+      2.35
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dict-from-lists",
+   "title": "Dict from Two Lists",
+   "fn": "dict_from_lists",
+   "prompt": "Given `keys` and `values` of equal length, return a dict mapping each key to its value. Use a comprehension with `zip`.",
+   "starter": "def dict_from_lists(keys, values):\n    pass\n",
+   "hint": "`zip(keys, values)` pairs them up: `{k: v for k, v in zip(keys, values)}`.",
+   "solution": "def dict_from_lists(keys, values):\n    return {k: v for k, v in zip(keys, values)}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": {
+      "a": 1,
+      "b": 2
+     }
+    },
+    {
+     "args": [
+      [],
+      []
+     ],
+     "expected": {}
+    },
+    {
+     "args": [
+      [
+       "x"
+      ],
+      [
+       9
+      ]
+     ],
+     "expected": {
+      "x": 9
+     }
+    },
+    {
+     "args": [
+      [
+       "BTC",
+       "ETH",
+       "SOL"
+      ],
+      [
+       65000,
+       3200,
+       150
+      ]
+     ],
+     "expected": {
+      "BTC": 65000,
+      "ETH": 3200,
+      "SOL": 150
+     }
+    }
+   ]
+  }
+ ]
+}

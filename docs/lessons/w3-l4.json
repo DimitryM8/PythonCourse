@@ -1,0 +1,277 @@
+{
+ "title": "Inheritance and Strategy pattern",
+ "week": 3,
+ "lesson": 4,
+ "content": "## Inheritance\n\nA subclass reuses and specializes a parent class.\n\n```python\nclass Animal:\n    def speak(self):\n        return \"...\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"woof\"\n```\n\n`super().__init__(...)` calls the parent's constructor.\n\n## The Strategy pattern (what a backtester uses)\n\nDefine a base class with one method that every strategy must provide. The backtester just calls `strategy.signal(prices)` and does not care which strategy it is.\n\n```python\nclass Strategy:\n    def signal(self, prices):\n        raise NotImplementedError\n\nclass AlwaysBuy(Strategy):\n    def signal(self, prices):\n        return \"buy\"\n```\n\nNow you can swap strategies without changing the backtester. This is the pattern you will use in your capstone.",
+ "exercises": [
+  {
+   "id": "base-strategy",
+   "title": "Base Strategy",
+   "fn": "Strategy",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. Write `Strategy` with `name()` returning the class name (`type(self).__name__`) and `signal(prices)` that raises `NotImplementedError`. Then, as practice, add `Hold(Strategy)` whose `signal` returns `\"hold\"` and `AlwaysBuy(Strategy)` returning `\"buy\"` (the tests only check `Strategy` itself).",
+   "starter": "class Strategy:\n    pass\n\n\nclass Hold(Strategy):\n    pass\n\n\nclass AlwaysBuy(Strategy):\n    pass\n",
+   "hint": "`raise NotImplementedError` in the base. Subclasses override `signal`.",
+   "solution": "class Strategy:\n    def name(self):\n        return type(self).__name__\n\n    def signal(self, prices):\n        raise NotImplementedError\n\n\nclass Hold(Strategy):\n    def signal(self, prices):\n        return \"hold\"\n\n\nclass AlwaysBuy(Strategy):\n    def signal(self, prices):\n        return \"buy\"\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [],
+      [
+       [
+        "name",
+        []
+       ],
+       [
+        "signal",
+        [
+         [
+          1,
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "Strategy",
+      "!NotImplementedError"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "momentum-strategy",
+   "title": "Momentum Strategy",
+   "fn": "Momentum",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `Momentum(lookback)` with `signal(prices)`: if there are fewer than `lookback + 1` prices return `\"hold\"`. Otherwise compare the last price with the price `lookback` steps earlier: higher gives `\"buy\"`, lower gives `\"sell\"`, equal gives `\"hold\"`.",
+   "starter": "class Momentum:\n    def __init__(self, lookback):\n        pass\n",
+   "hint": "The last price is `prices[-1]`, the earlier one is `prices[-1 - lookback]`.",
+   "solution": "class Momentum:\n    def __init__(self, lookback):\n        self.lookback = lookback\n\n    def signal(self, prices):\n        if len(prices) < self.lookback + 1:\n            return \"hold\"\n        last, past = prices[-1], prices[-1 - self.lookback]\n        if last > past:\n            return \"buy\"\n        if last < past:\n            return \"sell\"\n        return \"hold\"\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [
+       2
+      ],
+      [
+       [
+        "signal",
+        [
+         [
+          1,
+          2,
+          3
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         [
+          3,
+          2,
+          1
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         [
+          1,
+          5,
+          1
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         [
+          1,
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "buy",
+      "sell",
+      "hold",
+      "hold"
+     ]
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      [
+       [
+        "signal",
+        [
+         [
+          5,
+          6
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         []
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "buy",
+      "hold"
+     ]
+    },
+    {
+     "args": [
+      [
+       3
+      ],
+      [
+       [
+        "signal",
+        [
+         [
+          10,
+          9,
+          8,
+          11
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         [
+          10,
+          9,
+          8,
+          10
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "buy",
+      "hold"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sma-crossover-strategy",
+   "title": "MovingAverage Strategy",
+   "fn": "SMACross",
+   "prompt": "Class exercise: write the class. Tests create an object and call its methods in order. `SMACross(fast, slow)` with `signal(prices)`: if there are fewer than `slow` prices return `\"hold\"`. Otherwise compute the average of the last `fast` prices and of the last `slow` prices: fast above slow gives `\"buy\"`, below gives `\"sell\"`, equal gives `\"hold\"`.",
+   "starter": "class SMACross:\n    def __init__(self, fast, slow):\n        pass\n",
+   "hint": "`sum(prices[-n:]) / n` is the average of the last `n` prices.",
+   "solution": "class SMACross:\n    def __init__(self, fast, slow):\n        self.fast = fast\n        self.slow = slow\n\n    def signal(self, prices):\n        if len(prices) < self.slow:\n            return \"hold\"\n        f = sum(prices[-self.fast:]) / self.fast\n        s = sum(prices[-self.slow:]) / self.slow\n        if f > s:\n            return \"buy\"\n        if f < s:\n            return \"sell\"\n        return \"hold\"\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [
+       2,
+       4
+      ],
+      [
+       [
+        "signal",
+        [
+         [
+          1,
+          2,
+          3,
+          4
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         [
+          4,
+          3,
+          2,
+          1
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         [
+          1,
+          2
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         [
+          5,
+          5,
+          5,
+          5
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "buy",
+      "sell",
+      "hold",
+      "hold"
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       3
+      ],
+      [
+       [
+        "signal",
+        [
+         [
+          1,
+          2,
+          9
+         ]
+        ]
+       ],
+       [
+        "signal",
+        [
+         [
+          9,
+          2,
+          1
+         ]
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      "buy",
+      "sell"
+     ]
+    }
+   ]
+  }
+ ]
+}

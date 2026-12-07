@@ -1,0 +1,166 @@
+{
+ "title": "Text files",
+ "week": 4,
+ "lesson": 1,
+ "content": "## Reading and writing files\n\n```python\nwith open(\"notes.txt\", \"w\") as f:\n    f.write(\"hello\\n\")\n    f.write(\"world\\n\")\n\nwith open(\"notes.txt\") as f:\n    text = f.read()          # whole file as one string\n    # or: for line in f:     # line by line\n```\n\n`with` closes the file for you, even if there is an error. Modes: `\"r\"` read, `\"w\"` write (overwrites), `\"a\"` append.\n\n## Lines and paths\n\n```python\ntext.splitlines()      # list of lines without the newline\n\"\\n\".join(lines)       # build text from lines\nfrom pathlib import Path\nPath(\"data\") / \"prices.csv\"\n```\n\n## In this course\n\nPython runs inside your browser, so files you write live in a temporary in-memory disk. Perfect for practice: write a file, read it back, check the result.",
+ "exercises": [
+  {
+   "id": "count-lines",
+   "title": "Count Lines",
+   "fn": "count_lines",
+   "prompt": "Write `text` to the file `/tmp/data.txt`, read it back with `open`, and return the number of non-empty lines.",
+   "starter": "def count_lines(text):\n    pass\n",
+   "hint": "`f.write(text)` inside `with open(path, \"w\")`, then open again to read. `line.strip()` is falsy for blank lines.",
+   "solution": "def count_lines(text):\n    with open(\"/tmp/data.txt\", \"w\") as f:\n        f.write(text)\n    with open(\"/tmp/data.txt\") as f:\n        return sum(1 for line in f if line.strip())\n",
+   "tests": [
+    {
+     "args": [
+      "a\nb\nc"
+     ],
+     "expected": 3
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      "a\n\nb\n"
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      "\n\n"
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      "one line"
+     ],
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "write-report",
+   "title": "Write Report",
+   "fn": "write_report",
+   "prompt": "Given `rows` as `[name, score]` pairs, write a file `/tmp/report.txt` with one line per row in the form `name: score`, then read the file back and return its full text. Every line ends with a newline.",
+   "starter": "def write_report(rows):\n    pass\n",
+   "hint": "Use `f.write(f\"{name}: {score}\\n\")` for each row, then `open(path).read()`.",
+   "solution": "def write_report(rows):\n    with open(\"/tmp/report.txt\", \"w\") as f:\n        for name, score in rows:\n            f.write(f\"{name}: {score}\\n\")\n    with open(\"/tmp/report.txt\") as f:\n        return f.read()\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        "ann",
+        3
+       ],
+       [
+        "bob",
+        5
+       ]
+      ]
+     ],
+     "expected": "ann: 3\nbob: 5\n"
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": ""
+    },
+    {
+     "args": [
+      [
+       [
+        "x",
+        1.5
+       ]
+      ]
+     ],
+     "expected": "x: 1.5\n"
+    },
+    {
+     "args": [
+      [
+       [
+        "a",
+        1
+       ],
+       [
+        "b",
+        2
+       ],
+       [
+        "c",
+        3
+       ]
+      ]
+     ],
+     "expected": "a: 1\nb: 2\nc: 3\n"
+    }
+   ]
+  },
+  {
+   "id": "append-log",
+   "title": "Append Log",
+   "fn": "append_log",
+   "prompt": "Write each message in `messages` to `/tmp/app.log` using append mode (`\"a\"`), one per line, but first make sure the file is empty (open it in `\"w\"` mode once). Return the list of lines in the file, without newlines.",
+   "starter": "def append_log(messages):\n    pass\n",
+   "hint": "Start with `open(path, \"w\").close()`, then append in a loop. Read with `splitlines()`.",
+   "solution": "def append_log(messages):\n    open(\"/tmp/app.log\", \"w\").close()\n    for m in messages:\n        with open(\"/tmp/app.log\", \"a\") as f:\n            f.write(m + \"\\n\")\n    with open(\"/tmp/app.log\") as f:\n        return f.read().splitlines()\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "start",
+       "stop"
+      ]
+     ],
+     "expected": [
+      "start",
+      "stop"
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       "only"
+      ]
+     ],
+     "expected": [
+      "only"
+     ]
+    },
+    {
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d"
+      ]
+     ],
+     "expected": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ]
+    }
+   ]
+  }
+ ]
+}
