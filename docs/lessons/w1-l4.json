@@ -1,0 +1,222 @@
+{
+ "title": "Loops",
+ "week": 1,
+ "lesson": 4,
+ "content": "## for loops iterate over things\n\n```python\nfor i in range(5):        # 0, 1, 2, 3, 4\n    print(i)\n\nfor ch in \"abc\":          # over characters\n    print(ch)\n\nfor x in [10, 20, 30]:    # over list items\n    print(x)\n```\n\n`range(start, stop, step)` excludes `stop`: `range(2, 10, 2)` is 2, 4, 6, 8.\n\n## while loops\n\n```python\nn = 10\nwhile n > 0:\n    n -= 1\n```\n\nUse `break` to exit early and `continue` to skip to the next iteration.\n\n## Accumulator pattern\n\n```python\ntotal = 0\nfor x in nums:\n    total += x\n```\n\nThere is no `i++` in Python. Use `i += 1`.",
+ "exercises": [
+  {
+   "id": "sum-to-n",
+   "title": "Sum to N",
+   "fn": "sum_to_n",
+   "prompt": "Return `1 + 2 + ... + n`. For `n <= 0` return 0.",
+   "starter": "def sum_to_n(n):\n    pass\n",
+   "hint": "Start `total = 0`, then `for i in range(1, n + 1): total += i`.",
+   "solution": "def sum_to_n(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total\n",
+   "tests": [
+    {
+     "args": [
+      5
+     ],
+     "expected": 15
+    },
+    {
+     "args": [
+      1
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      100
+     ],
+     "expected": 5050
+    },
+    {
+     "args": [
+      -3
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      10
+     ],
+     "expected": 55
+    }
+   ]
+  },
+  {
+   "id": "count-digits",
+   "title": "Count Digits",
+   "fn": "count_digits",
+   "prompt": "Return how many digits the non-negative integer `n` has. `0` has 1 digit. Try it with a loop that divides by 10.",
+   "starter": "def count_digits(n):\n    pass\n",
+   "hint": "Use `n //= 10` in a loop and count iterations. Handle 0 separately.",
+   "solution": "def count_digits(n):\n    if n == 0:\n        return 1\n    count = 0\n    while n > 0:\n        n //= 10\n        count += 1\n    return count\n",
+   "tests": [
+    {
+     "args": [
+      12345
+     ],
+     "expected": 5
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      9
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      10
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      1000000
+     ],
+     "expected": 7
+    },
+    {
+     "args": [
+      987654321
+     ],
+     "expected": 9
+    }
+   ]
+  },
+  {
+   "id": "running-total",
+   "title": "Running Total",
+   "fn": "running_total",
+   "prompt": "Return a list where element `i` is the sum of `nums[0..i]`. Example: `[1, 2, 3]` becomes `[1, 3, 6]`.",
+   "starter": "def running_total(nums):\n    pass\n",
+   "hint": "Keep a `total`, and `append` it to a result list on each step.",
+   "solution": "def running_total(nums):\n    result = []\n    total = 0\n    for x in nums:\n        total += x\n        result.append(total)\n    return result\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      1,
+      3,
+      6
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": [
+      5
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       -1,
+       1,
+       -1
+      ]
+     ],
+     "expected": [
+      1,
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       20,
+       30,
+       40
+      ]
+     ],
+     "expected": [
+      10,
+      30,
+      60,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "collatz-steps",
+   "title": "Collatz Steps",
+   "fn": "collatz_steps",
+   "prompt": "Start at `n`. While `n != 1`: if `n` is even, `n = n // 2`, otherwise `n = 3n + 1`. Return the number of steps taken.",
+   "starter": "def collatz_steps(n):\n    pass\n",
+   "hint": "Use `while n != 1:` with an `if n % 2 == 0` inside and a step counter.",
+   "solution": "def collatz_steps(n):\n    steps = 0\n    while n != 1:\n        if n % 2 == 0:\n            n //= 2\n        else:\n            n = 3 * n + 1\n        steps += 1\n    return steps\n",
+   "tests": [
+    {
+     "args": [
+      6
+     ],
+     "expected": 8
+    },
+    {
+     "args": [
+      1
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      27
+     ],
+     "expected": 111
+    },
+    {
+     "args": [
+      2
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      7
+     ],
+     "expected": 16
+    },
+    {
+     "args": [
+      97
+     ],
+     "expected": 118
+    }
+   ]
+  }
+ ]
+}

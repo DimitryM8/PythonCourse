@@ -1,0 +1,155 @@
+{
+ "title": "Conditionals",
+ "week": 1,
+ "lesson": 3,
+ "content": "## if / elif / else\n\n```python\nif r > 0:\n    label = \"up\"\nelif r < 0:\n    label = \"down\"\nelse:\n    label = \"flat\"\n```\n\nNo parentheses needed around the condition, and a colon ends the line.\n\n## Booleans\n\nPython uses `and`, `or`, `not` (not `&&`, `||`, `!`). Comparisons can chain: `0 < x < 10`.\n\n```python\nyear % 4 == 0 and year % 100 != 0\n```\n\n## Truthiness\n\n`0`, `\"\"`, `[]`, `{}`, and `None` count as False in a condition. Everything else is True.",
+ "exercises": [
+  {
+   "id": "fizzbuzz",
+   "title": "FizzBuzz",
+   "fn": "fizzbuzz",
+   "prompt": "Given `n`, return `\"FizzBuzz\"` if divisible by both 3 and 5, `\"Fizz\"` if divisible by 3, `\"Buzz\"` if divisible by 5, otherwise `n` converted to a string.",
+   "starter": "def fizzbuzz(n):\n    pass\n",
+   "hint": "Check the divisible-by-15 case first. Use `n % 3 == 0`.",
+   "solution": "def fizzbuzz(n):\n    if n % 15 == 0:\n        return \"FizzBuzz\"\n    if n % 3 == 0:\n        return \"Fizz\"\n    if n % 5 == 0:\n        return \"Buzz\"\n    return str(n)\n",
+   "tests": [
+    {
+     "args": [
+      3
+     ],
+     "expected": "Fizz"
+    },
+    {
+     "args": [
+      5
+     ],
+     "expected": "Buzz"
+    },
+    {
+     "args": [
+      15
+     ],
+     "expected": "FizzBuzz"
+    },
+    {
+     "args": [
+      7
+     ],
+     "expected": "7"
+    },
+    {
+     "args": [
+      30
+     ],
+     "expected": "FizzBuzz"
+    },
+    {
+     "args": [
+      1
+     ],
+     "expected": "1"
+    },
+    {
+     "args": [
+      98
+     ],
+     "expected": "98"
+    }
+   ]
+  },
+  {
+   "id": "leap-year",
+   "title": "Leap Year",
+   "fn": "is_leap_year",
+   "prompt": "Return `True` if `year` is a leap year: divisible by 4, except years divisible by 100 are not, unless also divisible by 400.",
+   "starter": "def is_leap_year(year):\n    pass\n",
+   "hint": "`(year % 4 == 0 and year % 100 != 0) or year % 400 == 0`.",
+   "solution": "def is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n",
+   "tests": [
+    {
+     "args": [
+      2024
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      1900
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      2000
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      2023
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      2100
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      1996
+     ],
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "classify-return",
+   "title": "Classify Return",
+   "fn": "classify_return",
+   "prompt": "Given a daily return `r`, return `\"up\"` if `r > 0`, `\"down\"` if `r < 0`, otherwise `\"flat\"`.",
+   "starter": "def classify_return(r):\n    pass\n",
+   "hint": "Use `if`, `elif`, `else` and return strings.",
+   "solution": "def classify_return(r):\n    if r > 0:\n        return \"up\"\n    elif r < 0:\n        return \"down\"\n    return \"flat\"\n",
+   "tests": [
+    {
+     "args": [
+      0.03
+     ],
+     "expected": "up"
+    },
+    {
+     "args": [
+      -0.02
+     ],
+     "expected": "down"
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": "flat"
+    },
+    {
+     "args": [
+      0.0001
+     ],
+     "expected": "up"
+    },
+    {
+     "args": [
+      -5
+     ],
+     "expected": "down"
+    },
+    {
+     "args": [
+      0.0
+     ],
+     "expected": "flat"
+    }
+   ]
+  }
+ ]
+}

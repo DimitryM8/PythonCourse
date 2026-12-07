@@ -1,0 +1,324 @@
+{
+ "weeks": [
+  {
+   "title": "Week 1: Python basics",
+   "lessons": [
+    {
+     "title": "Variables and types",
+     "file": "w1-l1.json",
+     "exercises": [
+      {
+       "id": "hello-total",
+       "title": "Hello Total"
+      },
+      {
+       "id": "swap-values",
+       "title": "Swap Two Values"
+      },
+      {
+       "id": "celsius-to-fahrenheit",
+       "title": "Temperature Convert"
+      }
+     ]
+    },
+    {
+     "title": "Numbers and strings",
+     "file": "w1-l2.json",
+     "exercises": [
+      {
+       "id": "format-price",
+       "title": "Format Price"
+      },
+      {
+       "id": "reverse-string",
+       "title": "Reverse a String"
+      },
+      {
+       "id": "count-vowels",
+       "title": "Count Vowels"
+      }
+     ]
+    },
+    {
+     "title": "Conditionals",
+     "file": "w1-l3.json",
+     "exercises": [
+      {
+       "id": "fizzbuzz",
+       "title": "FizzBuzz"
+      },
+      {
+       "id": "leap-year",
+       "title": "Leap Year"
+      },
+      {
+       "id": "classify-return",
+       "title": "Classify Return"
+      }
+     ]
+    },
+    {
+     "title": "Loops",
+     "file": "w1-l4.json",
+     "exercises": [
+      {
+       "id": "sum-to-n",
+       "title": "Sum to N"
+      },
+      {
+       "id": "count-digits",
+       "title": "Count Digits"
+      },
+      {
+       "id": "running-total",
+       "title": "Running Total"
+      },
+      {
+       "id": "collatz-steps",
+       "title": "Collatz Steps"
+      }
+     ]
+    },
+    {
+     "title": "Lists and slicing",
+     "file": "w1-l5.json",
+     "exercises": [
+      {
+       "id": "moving-window-sum",
+       "title": "Moving Window Sum"
+      },
+      {
+       "id": "second-largest",
+       "title": "Second Largest"
+      },
+      {
+       "id": "rotate-list",
+       "title": "Rotate List"
+      }
+     ]
+    },
+    {
+     "title": "Dicts and sets",
+     "file": "w1-l6.json",
+     "exercises": [
+      {
+       "id": "word-frequency",
+       "title": "Word Frequency"
+      },
+      {
+       "id": "two-sum",
+       "title": "Two Sum"
+      },
+      {
+       "id": "unique-symbols",
+       "title": "Unique Symbols"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Week 2: Functions",
+   "lessons": [
+    {
+     "title": "Functions",
+     "file": null
+    },
+    {
+     "title": "args/kwargs and scope",
+     "file": null
+    },
+    {
+     "title": "Comprehensions",
+     "file": null
+    },
+    {
+     "title": "Sorting, lambda, zip",
+     "file": null
+    },
+    {
+     "title": "Exceptions",
+     "file": null
+    },
+    {
+     "title": "Algorithms",
+     "file": null
+    }
+   ]
+  },
+  {
+   "title": "Week 3: Light OOP",
+   "lessons": [
+    {
+     "title": "Classes",
+     "file": null
+    },
+    {
+     "title": "Methods and state",
+     "file": null
+    },
+    {
+     "title": "Composition",
+     "file": null
+    },
+    {
+     "title": "Inheritance and Strategy pattern",
+     "file": null
+    },
+    {
+     "title": "Dataclasses and enums",
+     "file": null
+    },
+    {
+     "title": "Modules and stdlib",
+     "file": null
+    }
+   ]
+  },
+  {
+   "title": "Week 4: Files, JSON, APIs",
+   "lessons": [
+    {
+     "title": "Text files",
+     "file": null
+    },
+    {
+     "title": "CSV",
+     "file": null
+    },
+    {
+     "title": "JSON",
+     "file": null
+    },
+    {
+     "title": "HTTP and REST concepts",
+     "file": null
+    },
+    {
+     "title": "Timestamps",
+     "file": null
+    },
+    {
+     "title": "Mini challenge",
+     "file": null
+    }
+   ]
+  },
+  {
+   "title": "Week 5: numpy and pandas",
+   "lessons": [
+    {
+     "title": "numpy arrays",
+     "file": null
+    },
+    {
+     "title": "Indexing and broadcasting",
+     "file": null
+    },
+    {
+     "title": "DataFrames",
+     "file": null
+    },
+    {
+     "title": "Filtering and missing data",
+     "file": null
+    },
+    {
+     "title": "groupby, merge, resample",
+     "file": null
+    },
+    {
+     "title": "rolling, shift, pct_change",
+     "file": null
+    }
+   ]
+  },
+  {
+   "title": "Week 6: Plotting and backtesting",
+   "lessons": [
+    {
+     "title": "matplotlib basics",
+     "file": null
+    },
+    {
+     "title": "Price and equity curves",
+     "file": null
+    },
+    {
+     "title": "Returns and drawdown",
+     "file": null
+    },
+    {
+     "title": "Signals",
+     "file": null
+    },
+    {
+     "title": "Backtester class",
+     "file": null
+    },
+    {
+     "title": "Metrics and pitfalls",
+     "file": null
+    }
+   ]
+  },
+  {
+   "title": "Week 7: scikit-learn and evaluation",
+   "lessons": [
+    {
+     "title": "ML framing and splits",
+     "file": null
+    },
+    {
+     "title": "Linear and logistic regression",
+     "file": null
+    },
+    {
+     "title": "Trees and forests",
+     "file": null
+    },
+    {
+     "title": "Feature engineering",
+     "file": null
+    },
+    {
+     "title": "Metrics",
+     "file": null
+    },
+    {
+     "title": "Cross-validation and leakage",
+     "file": null
+    }
+   ]
+  },
+  {
+   "title": "Week 8: Capstone prep",
+   "lessons": [
+    {
+     "title": "Project structure and venv",
+     "file": null
+    },
+    {
+     "title": "Git and GitHub, README",
+     "file": null
+    },
+    {
+     "title": "Third-party libraries and docs",
+     "file": null
+    },
+    {
+     "title": "Messy real-world data",
+     "file": null
+    },
+    {
+     "title": "Testing and config",
+     "file": null
+    },
+    {
+     "title": "Final review",
+     "file": null
+    }
+   ]
+  }
+ ]
+}

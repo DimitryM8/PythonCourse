@@ -1,0 +1,143 @@
+{
+ "title": "Numbers and strings",
+ "week": 1,
+ "lesson": 2,
+ "content": "## Numbers\n\n```python\n7 / 2     # 3.5   true division (always float)\n7 // 2    # 3     floor division\n7 % 2     # 1     remainder\n2 ** 10   # 1024  power\n```\n\nUnlike C, Python ints never overflow. Floats behave like C doubles.\n\n## Strings\n\nStrings are immutable sequences of characters. Use single or double quotes.\n\n```python\ns = \"bitcoin\"\nlen(s)         # 7\ns.upper()      # \"BITCOIN\"\ns[0]           # \"b\"\ns[-1]          # \"n\"  (negative index counts from the end)\ns[::-1]        # \"nioctib\"  (reversed, see slicing)\n\"a\" in s       # False\n```\n\n## f-strings\n\nPut values inside strings with `f\"...\"`:\n\n```python\nprice = 1234.5\nf\"Price: {price:,.2f}\"   # \"Price: 1,234.50\"\n```\n\n`:,.2f` means: thousands separators, 2 decimals, float.",
+ "exercises": [
+  {
+   "id": "format-price",
+   "title": "Format Price",
+   "fn": "format_price",
+   "prompt": "Return the amount as a dollar string with a thousands separator and exactly 2 decimals. Example: `1234.5` becomes `\"$1,234.50\"`.",
+   "starter": "def format_price(amount):\n    pass\n",
+   "hint": "Use an f-string with the format spec `:,.2f`.",
+   "solution": "def format_price(amount):\n    return f\"${amount:,.2f}\"\n",
+   "tests": [
+    {
+     "args": [
+      1234.5
+     ],
+     "expected": "$1,234.50"
+    },
+    {
+     "args": [
+      0
+     ],
+     "expected": "$0.00"
+    },
+    {
+     "args": [
+      7
+     ],
+     "expected": "$7.00"
+    },
+    {
+     "args": [
+      1000000
+     ],
+     "expected": "$1,000,000.00"
+    },
+    {
+     "args": [
+      0.126
+     ],
+     "expected": "$0.13"
+    },
+    {
+     "args": [
+      99.999
+     ],
+     "expected": "$100.00"
+    }
+   ]
+  },
+  {
+   "id": "reverse-string",
+   "title": "Reverse a String",
+   "fn": "reverse_string",
+   "prompt": "Return the string `s` reversed.",
+   "starter": "def reverse_string(s):\n    pass\n",
+   "hint": "Slicing with a step of -1 reverses a sequence: `s[::-1]`.",
+   "solution": "def reverse_string(s):\n    return s[::-1]\n",
+   "tests": [
+    {
+     "args": [
+      "hello"
+     ],
+     "expected": "olleh"
+    },
+    {
+     "args": [
+      "a"
+     ],
+     "expected": "a"
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": ""
+    },
+    {
+     "args": [
+      "racecar"
+     ],
+     "expected": "racecar"
+    },
+    {
+     "args": [
+      "Python 3"
+     ],
+     "expected": "3 nohtyP"
+    }
+   ]
+  },
+  {
+   "id": "count-vowels",
+   "title": "Count Vowels",
+   "fn": "count_vowels",
+   "prompt": "Return how many vowels (`a e i o u`, case-insensitive) are in `s`.",
+   "starter": "def count_vowels(s):\n    pass\n",
+   "hint": "Loop over the characters of `s.lower()` and check `ch in \"aeiou\"`.",
+   "solution": "def count_vowels(s):\n    count = 0\n    for ch in s.lower():\n        if ch in \"aeiou\":\n            count += 1\n    return count\n",
+   "tests": [
+    {
+     "args": [
+      "hello"
+     ],
+     "expected": 2
+    },
+    {
+     "args": [
+      "PYTHON"
+     ],
+     "expected": 1
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      "rhythm"
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      "AEIOUaeiou"
+     ],
+     "expected": 10
+    },
+    {
+     "args": [
+      "Why so serious?"
+     ],
+     "expected": 5
+    }
+   ]
+  }
+ ]
+}

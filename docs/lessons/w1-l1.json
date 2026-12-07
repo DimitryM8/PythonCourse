@@ -1,0 +1,175 @@
+{
+ "title": "Variables and types",
+ "week": 1,
+ "lesson": 1,
+ "content": "## Python in 60 seconds (coming from C)\n\nIn C you declare types: `int x = 5;`. In Python you just assign: `x = 5`. The type belongs to the **value**, not the variable.\n\n```python\nx = 5          # int\nprice = 19.99  # float\nname = \"BTC\"   # str\nactive = True  # bool\nx = \"now a string\"   # perfectly legal\n```\n\nUse `type(x)` to inspect a value. There are no semicolons and no braces. **Indentation is the syntax.**\n\n## Functions are how you solve exercises\n\nEvery exercise asks you to write a function. Your function receives inputs as arguments and **returns** the answer (do not print it):\n\n```python\ndef add(a, b):\n    return a + b\n```\n\nPress **Run** to try your code on the visible examples. Press **Submit** to run all tests, including hidden ones.\n\n## Multiple values\n\nPython can return and assign several values at once:\n\n```python\na, b = 1, 2\na, b = b, a    # swap, no temp variable needed\n```",
+ "exercises": [
+  {
+   "id": "hello-total",
+   "title": "Hello Total",
+   "fn": "hello_total",
+   "prompt": "Return the sum of the three numbers `a`, `b` and `c`.",
+   "starter": "def hello_total(a, b, c):\n    # your code here\n    pass\n",
+   "hint": "Use `+` and `return` the result.",
+   "solution": "def hello_total(a, b, c):\n    return a + b + c\n",
+   "tests": [
+    {
+     "args": [
+      1,
+      2,
+      3
+     ],
+     "expected": 6
+    },
+    {
+     "args": [
+      10,
+      20,
+      30
+     ],
+     "expected": 60
+    },
+    {
+     "args": [
+      -5,
+      5,
+      0
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      0,
+      0,
+      0
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      1.5,
+      2.5,
+      3
+     ],
+     "expected": 7.0
+    },
+    {
+     "args": [
+      100,
+      -1,
+      -1
+     ],
+     "expected": 98
+    }
+   ]
+  },
+  {
+   "id": "swap-values",
+   "title": "Swap Two Values",
+   "fn": "swap_values",
+   "prompt": "Return `(b, a)`: the two values swapped, as a tuple.",
+   "starter": "def swap_values(a, b):\n    pass\n",
+   "hint": "Python lets you write `return b, a`, which returns a tuple.",
+   "solution": "def swap_values(a, b):\n    return b, a\n",
+   "tests": [
+    {
+     "args": [
+      1,
+      2
+     ],
+     "expected": [
+      2,
+      1
+     ]
+    },
+    {
+     "args": [
+      "x",
+      "y"
+     ],
+     "expected": [
+      "y",
+      "x"
+     ]
+    },
+    {
+     "args": [
+      0,
+      0
+     ],
+     "expected": [
+      0,
+      0
+     ]
+    },
+    {
+     "args": [
+      -3,
+      7
+     ],
+     "expected": [
+      7,
+      -3
+     ]
+    },
+    {
+     "args": [
+      1.5,
+      "a"
+     ],
+     "expected": [
+      "a",
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "celsius-to-fahrenheit",
+   "title": "Temperature Convert",
+   "fn": "celsius_to_fahrenheit",
+   "prompt": "Convert degrees Celsius to Fahrenheit. Formula: `F = C * 9/5 + 32`.",
+   "starter": "def celsius_to_fahrenheit(c):\n    pass\n",
+   "hint": "In Python, `/` always gives a float, even for ints (`9/5` is `1.8`).",
+   "solution": "def celsius_to_fahrenheit(c):\n    return c * 9 / 5 + 32\n",
+   "tests": [
+    {
+     "args": [
+      0
+     ],
+     "expected": 32.0
+    },
+    {
+     "args": [
+      100
+     ],
+     "expected": 212.0
+    },
+    {
+     "args": [
+      -40
+     ],
+     "expected": -40.0
+    },
+    {
+     "args": [
+      37
+     ],
+     "expected": 98.6
+    },
+    {
+     "args": [
+      25.5
+     ],
+     "expected": 77.9
+    },
+    {
+     "args": [
+      -273.15
+     ],
+     "expected": -459.66999999999996
+    }
+   ]
+  }
+ ]
+}

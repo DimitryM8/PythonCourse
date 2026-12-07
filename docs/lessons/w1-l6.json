@@ -1,0 +1,230 @@
+{
+ "title": "Dicts and sets",
+ "week": 1,
+ "lesson": 6,
+ "content": "## Dictionaries\n\nKey to value maps, with fast lookup.\n\n```python\nprices = {\"BTC\": 65000, \"ETH\": 3200}\nprices[\"SOL\"] = 150\nprices[\"BTC\"]              # 65000\nprices.get(\"DOGE\", 0)      # 0 (default if missing)\n\"ETH\" in prices            # True\nfor sym, p in prices.items():\n    print(sym, p)\n```\n\n## Counting pattern\n\n```python\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\n```\n\n## Sets\n\nUnordered collections of unique items with fast membership tests.\n\n```python\nseen = set()\nseen.add(\"BTC\")\n\"BTC\" in seen    # True\nset([1, 1, 2])   # {1, 2}\n```\n\nDicts and sets make many LeetCode problems fast: looking something up is O(1) on average.",
+ "exercises": [
+  {
+   "id": "word-frequency",
+   "title": "Word Frequency",
+   "fn": "word_frequency",
+   "prompt": "Return a dict mapping each lowercase word in `text` to how many times it appears. Words are separated by whitespace.",
+   "starter": "def word_frequency(text):\n    pass\n",
+   "hint": "`text.lower().split()` gives the words. Use `counts.get(w, 0) + 1`.",
+   "solution": "def word_frequency(text):\n    counts = {}\n    for w in text.lower().split():\n        counts[w] = counts.get(w, 0) + 1\n    return counts\n",
+   "tests": [
+    {
+     "args": [
+      "the cat the dog"
+     ],
+     "expected": {
+      "the": 2,
+      "cat": 1,
+      "dog": 1
+     }
+    },
+    {
+     "args": [
+      "Hello hello HELLO"
+     ],
+     "expected": {
+      "hello": 3
+     }
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": {}
+    },
+    {
+     "args": [
+      "a b c a b a"
+     ],
+     "expected": {
+      "a": 3,
+      "b": 2,
+      "c": 1
+     }
+    },
+    {
+     "args": [
+      "one"
+     ],
+     "expected": {
+      "one": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "two-sum",
+   "title": "Two Sum",
+   "fn": "two_sum",
+   "prompt": "Return the indices `[i, j]` (with `i < j`) of the two numbers in `nums` that add up to `target`. There is exactly one solution. Aim for one pass using a dict.",
+   "starter": "def two_sum(nums, target):\n    pass\n",
+   "hint": "For each number `x`, check whether `target - x` is already in a dict of `value -> index`.",
+   "solution": "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i\n",
+   "tests": [
+    {
+     "args": [
+      [
+       2,
+       7,
+       11,
+       15
+      ],
+      9
+     ],
+     "expected": [
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       3,
+       2,
+       4
+      ],
+      6
+     ],
+     "expected": [
+      1,
+      2
+     ]
+    },
+    {
+     "args": [
+      [
+       3,
+       3
+      ],
+      6
+     ],
+     "expected": [
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       5,
+       9,
+       14
+      ],
+      23
+     ],
+     "expected": [
+      2,
+      3
+     ]
+    },
+    {
+     "args": [
+      [
+       -1,
+       -2,
+       -3,
+       -4,
+       -5
+      ],
+      -8
+     ],
+     "expected": [
+      2,
+      4
+     ]
+    },
+    {
+     "args": [
+      [
+       0,
+       4,
+       3,
+       0
+      ],
+      0
+     ],
+     "expected": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "unique-symbols",
+   "title": "Unique Symbols",
+   "fn": "unique_symbols",
+   "prompt": "Return the sorted list of unique symbols in `symbols`.",
+   "starter": "def unique_symbols(symbols):\n    pass\n",
+   "hint": "`sorted(set(symbols))`.",
+   "solution": "def unique_symbols(symbols):\n    return sorted(set(symbols))\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "BTC",
+       "ETH",
+       "BTC"
+      ]
+     ],
+     "expected": [
+      "BTC",
+      "ETH"
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       "A"
+      ]
+     ],
+     "expected": [
+      "A"
+     ]
+    },
+    {
+     "args": [
+      [
+       "Z",
+       "Y",
+       "X",
+       "Z",
+       "Y"
+      ]
+     ],
+     "expected": [
+      "X",
+      "Y",
+      "Z"
+     ]
+    },
+    {
+     "args": [
+      [
+       "eth",
+       "BTC",
+       "btc"
+      ]
+     ],
+     "expected": [
+      "BTC",
+      "btc",
+      "eth"
+     ]
+    }
+   ]
+  }
+ ]
+}
