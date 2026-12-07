@@ -1,0 +1,255 @@
+{
+ "title": "Price and equity curves",
+ "week": 6,
+ "lesson": 2,
+ "content": "## Price charts with indicators\n\nPlot the price and its moving average on the same chart, each with a label:\n\n```python\nax.plot(prices, label=\"Close\")\nax.plot(sma, label=\"SMA 3\")\nax.legend()\n```\n\n## Equity curve\n\nAn **equity curve** shows how your account value changes over time. Starting with `start` money and a list of periodic returns:\n\n```python\nequity = start\ncurve = []\nfor r in returns:\n    equity *= 1 + r\n    curve.append(equity)\n```\n\nWith numpy: `start * np.cumprod(1 + np.array(returns))`.\n\n## Why plot it\n\nA single final number hides a lot. The curve shows how bumpy the ride was, how deep the losses went and how long recovery took. You will always plot an equity curve in your backtester README.",
+ "exercises": [
+  {
+   "id": "add-indicator",
+   "title": "Add Indicator Series",
+   "fn": "plot_with_sma",
+   "prompt": "Plot `prices` with label `\"Close\"`, then plot its simple moving average of window `k` (only where it exists, so it has `len(prices) - k + 1` points) with label `\"SMA\"`. Call `ax.legend()` and return the `ax`.",
+   "starter": "import matplotlib.pyplot as plt\n\n\ndef plot_with_sma(prices, k):\n    fig, ax = plt.subplots()\n    return ax\n",
+   "hint": "Compute the SMA values with a list comprehension: `sum(prices[i:i+k]) / k`.",
+   "solution": "import matplotlib.pyplot as plt\n\n\ndef plot_with_sma(prices, k):\n    fig, ax = plt.subplots()\n    ax.plot(prices, label=\"Close\")\n    sma = [sum(prices[i:i + k]) / k for i in range(len(prices) - k + 1)]\n    ax.plot(range(k - 1, len(prices)), sma, label=\"SMA\")\n    ax.legend()\n    return ax\n",
+   "packages": [
+    "matplotlib",
+    "numpy"
+   ],
+   "post": "def _post(ax):\n    return {\"labels\": [l.get_label() for l in ax.lines], \"lines\": [[round(float(v), 4) for v in l.get_ydata()] for l in ax.lines], \"legend\": ax.get_legend() is not None}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      3
+     ],
+     "expected": {
+      "labels": [
+       "Close",
+       "SMA"
+      ],
+      "lines": [
+       [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+       ],
+       [
+        2.0,
+        3.0,
+        4.0
+       ]
+      ],
+      "legend": true
+     }
+    },
+    {
+     "args": [
+      [
+       10,
+       12,
+       11,
+       13
+      ],
+      2
+     ],
+     "expected": {
+      "labels": [
+       "Close",
+       "SMA"
+      ],
+      "lines": [
+       [
+        10.0,
+        12.0,
+        11.0,
+        13.0
+       ],
+       [
+        11.0,
+        11.5,
+        12.0
+       ]
+      ],
+      "legend": true
+     }
+    },
+    {
+     "args": [
+      [
+       5,
+       5,
+       5
+      ],
+      1
+     ],
+     "expected": {
+      "labels": [
+       "Close",
+       "SMA"
+      ],
+      "lines": [
+       [
+        5.0,
+        5.0,
+        5.0
+       ],
+       [
+        5.0,
+        5.0,
+        5.0
+       ]
+      ],
+      "legend": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "equity-curve",
+   "title": "Equity Curve",
+   "fn": "equity_curve",
+   "prompt": "Given a starting amount `start` and a list of period `returns` (like `0.01` for +1%), return the list of account values after each period, rounded to 2 decimals.",
+   "starter": "import numpy as np\n\n\ndef equity_curve(start, returns):\n    pass\n",
+   "hint": "`start * np.cumprod(1 + np.array(returns))`.",
+   "solution": "import numpy as np\n\n\ndef equity_curve(start, returns):\n    return np.round(start * np.cumprod(1 + np.array(returns, dtype=float)), 2)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      1000,
+      [
+       0.1,
+       -0.1
+      ]
+     ],
+     "expected": [
+      1100.0,
+      990.0
+     ]
+    },
+    {
+     "args": [
+      100,
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      500,
+      [
+       0.02,
+       0.02,
+       0.02
+      ]
+     ],
+     "expected": [
+      510.0,
+      520.2,
+      530.6
+     ]
+    },
+    {
+     "args": [
+      1000,
+      [
+       -0.5,
+       1.0
+      ]
+     ],
+     "expected": [
+      500.0,
+      1000.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plot-equity",
+   "title": "Plot Equity",
+   "fn": "plot_equity",
+   "prompt": "Plot the equity curve of `start` and `returns` (same calculation as before) on a chart with title `\"Equity\"` and y label `\"USD\"`. Return the `ax`.",
+   "starter": "import matplotlib.pyplot as plt\n\n\ndef plot_equity(start, returns):\n    fig, ax = plt.subplots()\n    return ax\n",
+   "hint": "Build the curve in a loop, then `ax.plot(curve)`.",
+   "solution": "import matplotlib.pyplot as plt\n\n\ndef plot_equity(start, returns):\n    fig, ax = plt.subplots()\n    equity, curve = start, []\n    for r in returns:\n        equity *= 1 + r\n        curve.append(equity)\n    ax.plot(curve)\n    ax.set_title(\"Equity\")\n    ax.set_ylabel(\"USD\")\n    return ax\n",
+   "packages": [
+    "matplotlib",
+    "numpy"
+   ],
+   "post": "def _post(ax):\n    return {\n        \"title\": ax.get_title(),\n        \"xlabel\": ax.get_xlabel(),\n        \"ylabel\": ax.get_ylabel(),\n        \"lines\": [[round(float(v), 4) for v in l.get_ydata()] for l in ax.lines],\n    }\n",
+   "tests": [
+    {
+     "args": [
+      1000,
+      [
+       0.1,
+       -0.1
+      ]
+     ],
+     "expected": {
+      "title": "Equity",
+      "xlabel": "",
+      "ylabel": "USD",
+      "lines": [
+       [
+        1100.0,
+        990.0
+       ]
+      ]
+     }
+    },
+    {
+     "args": [
+      100,
+      [
+       0.05,
+       0.05,
+       0.05
+      ]
+     ],
+     "expected": {
+      "title": "Equity",
+      "xlabel": "",
+      "ylabel": "USD",
+      "lines": [
+       [
+        105.0,
+        110.25,
+        115.7625
+       ]
+      ]
+     }
+    },
+    {
+     "args": [
+      200,
+      [
+       -0.2
+      ]
+     ],
+     "expected": {
+      "title": "Equity",
+      "xlabel": "",
+      "ylabel": "USD",
+      "lines": [
+       [
+        160.0
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

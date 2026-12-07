@@ -1,0 +1,294 @@
+{
+ "title": "Metrics and pitfalls",
+ "week": 6,
+ "lesson": 6,
+ "content": "## Judging a strategy\n\n- **Total return**: how much it made.\n- **Max drawdown**: how bad it got.\n- **Win rate**: the share of trades that made money.\n- **Sharpe ratio**: return per unit of risk.\n\n```python\nsharpe = mean(returns) / std(returns) * sqrt(periods_per_year)\n```\n\nFor daily crypto data use 365 periods per year. A Sharpe above 1 is decent, above 2 is excellent (and suspicious).\n\n## Pitfalls that fake good results\n\n- **Lookahead bias**: using information from the future (see Signals).\n- **Overfitting**: tuning parameters until the past looks great. Test on data the strategy has never seen.\n- **Ignoring costs**: fees and slippage.\n- **Survivorship bias**: testing only on assets that still exist.\n\n## Train and test by date\n\nAlways split **in time order**: train on the early period, test on the later period. Never shuffle time series data, because shuffling lets the model peek at the future.",
+ "exercises": [
+  {
+   "id": "sharpe-ratio",
+   "title": "Sharpe Ratio",
+   "fn": "sharpe_ratio",
+   "prompt": "Return `mean(returns) / std(returns) * sqrt(periods)` as a float rounded to 4 decimals, using the sample standard deviation (`ddof=1`). If the standard deviation is 0 or there are fewer than 2 returns, return `0.0`.",
+   "starter": "import numpy as np\n\n\ndef sharpe_ratio(returns, periods=365):\n    pass\n",
+   "hint": "`np.std(r, ddof=1)`. Guard the zero case before dividing.",
+   "solution": "import numpy as np\n\n\ndef sharpe_ratio(returns, periods=365):\n    r = np.array(returns, dtype=float)\n    if len(r) < 2:\n        return 0.0\n    sd = r.std(ddof=1)\n    if sd == 0:\n        return 0.0\n    return round(float(r.mean() / sd * np.sqrt(periods)), 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       0.01,
+       -0.005,
+       0.02,
+       0.0
+      ]
+     ],
+     "expected": 10.7701
+    },
+    {
+     "args": [
+      [
+       0.01,
+       0.01,
+       0.01
+      ]
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       0.02
+      ]
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       0.01,
+       -0.02,
+       0.015,
+       0.005,
+       -0.01
+      ],
+      252
+     ],
+     "expected": -0.0
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "win-rate",
+   "title": "Win Rate",
+   "fn": "win_rate",
+   "prompt": "Given a list of trade profits and losses, return the fraction of trades with profit greater than 0, rounded to 4 decimals. For no trades return `0.0`.",
+   "starter": "def win_rate(pnls):\n    pass\n",
+   "hint": "Count winners with `sum(1 for p in pnls if p > 0)`; divide by `len(pnls)` if not empty.",
+   "solution": "def win_rate(pnls):\n    if not pnls:\n        return 0.0\n    return round(sum(1 for p in pnls if p > 0) / len(pnls), 4)\n",
+   "tests": [
+    {
+     "args": [
+      [
+       10,
+       -5,
+       3,
+       -1
+      ]
+     ],
+     "expected": 0.5
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       5,
+       6,
+       7
+      ]
+     ],
+     "expected": 1.0
+    },
+    {
+     "args": [
+      [
+       -1,
+       -2,
+       3
+      ]
+     ],
+     "expected": 0.3333
+    }
+   ]
+  },
+  {
+   "id": "lookahead-bug",
+   "title": "Spot the Lookahead Bug",
+   "fn": "strategy_returns_fixed",
+   "prompt": "This code has a lookahead bug: it uses today's signal on today's return. Fix it so the position uses **yesterday's** signal. Return daily strategy returns rounded to 4 decimals (first day `0.0`).",
+   "starter": "import pandas as pd\n\n\ndef strategy_returns_fixed(closes, signals):\n    c = pd.Series(closes, dtype=float)\n    s = pd.Series(signals, dtype=float)\n    return (s * c.pct_change()).fillna(0).round(4).tolist()\n",
+   "hint": "Shift the signals by one day before multiplying.",
+   "solution": "import pandas as pd\n\n\ndef strategy_returns_fixed(closes, signals):\n    c = pd.Series(closes, dtype=float)\n    s = pd.Series(signals, dtype=float).shift(1)\n    return (s * c.pct_change()).fillna(0).round(4).tolist()\n",
+   "packages": [
+    "pandas",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       110,
+       99,
+       108
+      ],
+      [
+       1,
+       1,
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.1,
+      -0.1,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       12,
+       11
+      ],
+      [
+       1,
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.2,
+      -0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       5,
+       6,
+       7,
+       8
+      ],
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.2,
+      0.1667,
+      0.1429
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       90,
+       95
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     "expected": [
+      0.0,
+      -0.0,
+      0.0556
+     ]
+    }
+   ]
+  },
+  {
+   "id": "split-by-date",
+   "title": "Train/Test Split by Date",
+   "fn": "split_by_date",
+   "prompt": "`dates` is a sorted list of `YYYY-MM-DD` strings and `cutoff` is a date string. Return `[train_indices, test_indices]`: indices of dates strictly before the cutoff, and indices on or after it.",
+   "starter": "def split_by_date(dates, cutoff):\n    pass\n",
+   "hint": "ISO date strings compare correctly as plain strings. Use two list comprehensions with `enumerate`.",
+   "solution": "def split_by_date(dates, cutoff):\n    train = [i for i, d in enumerate(dates) if d < cutoff]\n    test = [i for i, d in enumerate(dates) if d >= cutoff]\n    return [train, test]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "2024-01-01",
+       "2024-02-01",
+       "2024-03-01"
+      ],
+      "2024-02-01"
+     ],
+     "expected": [
+      [
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       "2024-01-01"
+      ],
+      "2025-01-01"
+     ],
+     "expected": [
+      [
+       0
+      ],
+      []
+     ]
+    },
+    {
+     "args": [
+      [
+       "2024-05-05",
+       "2024-06-06"
+      ],
+      "2024-01-01"
+     ],
+     "expected": [
+      [],
+      [
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "args": [
+      [],
+      "2024-01-01"
+     ],
+     "expected": [
+      [],
+      []
+     ]
+    }
+   ]
+  }
+ ]
+}

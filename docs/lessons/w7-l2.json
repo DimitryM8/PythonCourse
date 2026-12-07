@@ -1,0 +1,435 @@
+{
+ "title": "Linear and logistic regression",
+ "week": 7,
+ "lesson": 2,
+ "content": "## The scikit-learn pattern\n\nEvery model works the same way:\n\n```python\nfrom sklearn.linear_model import LinearRegression\n\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)          # learn\npred = model.predict(X_test)         # predict\n```\n\n`X` is a 2D list (rows of features), `y` is a list.\n\n## Linear regression\n\nPredicts a number by drawing the best straight line (or plane) through the data.\n\n## Logistic regression\n\nDespite the name, it is a **classifier**. It predicts the **probability** of class 1:\n\n```python\nfrom sklearn.linear_model import LogisticRegression\n\nclf = LogisticRegression()\nclf.fit(X, y)\nclf.predict(X_new)            # classes, 0 or 1\nclf.predict_proba(X_new)      # [[p0, p1], ...]\n```\n\nTo turn a probability into a decision you pick a **threshold**, usually 0.5. In trading you might want a higher one so you only act when the model is confident.\n\n## Careful\n\nFit only on training data. Never call `fit` on the test set.",
+ "exercises": [
+  {
+   "id": "fit-predict-linear",
+   "title": "Fit and Predict",
+   "fn": "fit_predict_linear",
+   "prompt": "Fit a `LinearRegression` on `X_train, y_train` and return its predictions for `X_test`, rounded to 4 decimals.",
+   "starter": "from sklearn.linear_model import LinearRegression\nimport numpy as np\n\n\ndef fit_predict_linear(X_train, y_train, X_test):\n    pass\n",
+   "hint": "`model = LinearRegression().fit(X_train, y_train)` then `model.predict(X_test)`.",
+   "solution": "from sklearn.linear_model import LinearRegression\nimport numpy as np\n\n\ndef fit_predict_linear(X_train, y_train, X_test):\n    model = LinearRegression().fit(X_train, y_train)\n    return np.round(model.predict(X_test), 4)\n",
+   "packages": [
+    "scikit-learn",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ],
+      [
+       2,
+       4,
+       6
+      ],
+      [
+       [
+        4
+       ],
+       [
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      8.0,
+      10.0
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ]
+      ],
+      [
+       1,
+       3,
+       5,
+       7
+      ],
+      [
+       [
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      21.0
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        4,
+        3
+       ]
+      ],
+      [
+       3,
+       4,
+       7,
+       10
+      ],
+      [
+       [
+        5,
+        5
+       ]
+      ]
+     ],
+     "expected": [
+      15.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fit-logistic",
+   "title": "Fit a Classifier",
+   "fn": "fit_logistic",
+   "prompt": "Fit a `LogisticRegression` on `X_train, y_train` and return the list of predicted classes for `X_test`.",
+   "starter": "from sklearn.linear_model import LogisticRegression\n\n\ndef fit_logistic(X_train, y_train, X_test):\n    pass\n",
+   "hint": "`LogisticRegression().fit(...)` then `.predict(X_test)`.",
+   "solution": "from sklearn.linear_model import LogisticRegression\n\n\ndef fit_logistic(X_train, y_train, X_test):\n    model = LogisticRegression().fit(X_train, y_train)\n    return model.predict(X_test)\n",
+   "packages": [
+    "scikit-learn",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ],
+       [
+        10
+       ]
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       [
+        1
+       ],
+       [
+        9
+       ],
+       [
+        0.5
+       ],
+       [
+        11
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        8,
+        8
+       ],
+       [
+        9,
+        9
+       ]
+      ],
+      [
+       0,
+       0,
+       1,
+       1
+      ],
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        10
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        -5
+       ],
+       [
+        -4
+       ],
+       [
+        4
+       ],
+       [
+        5
+       ]
+      ],
+      [
+       0,
+       0,
+       1,
+       1
+      ],
+      [
+       [
+        -6
+       ],
+       [
+        6
+       ],
+       [
+        -1
+       ]
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "threshold-predictions",
+   "title": "Threshold Predictions",
+   "fn": "threshold_predictions",
+   "prompt": "Fit a `LogisticRegression` on `X_train, y_train`, get the probability of class 1 for `X_test` with `predict_proba`, and return `1` when the probability is at least `threshold`, else `0` for each row.",
+   "starter": "from sklearn.linear_model import LogisticRegression\n\n\ndef threshold_predictions(X_train, y_train, X_test, threshold):\n    pass\n",
+   "hint": "`model.predict_proba(X_test)[:, 1]` is the class 1 probability. Compare with `>= threshold`.",
+   "solution": "from sklearn.linear_model import LogisticRegression\n\n\ndef threshold_predictions(X_train, y_train, X_test, threshold):\n    model = LogisticRegression().fit(X_train, y_train)\n    p = model.predict_proba(X_test)[:, 1]\n    return (p >= threshold).astype(int)\n",
+   "packages": [
+    "scikit-learn",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ],
+       [
+        10
+       ]
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       [
+        0
+       ],
+       [
+        5
+       ],
+       [
+        10
+       ]
+      ],
+      0.5
+     ],
+     "expected": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ],
+       [
+        10
+       ]
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       [
+        0
+       ],
+       [
+        5
+       ],
+       [
+        10
+       ]
+      ],
+      0.99
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ],
+       [
+        10
+       ]
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       [
+        0
+       ],
+       [
+        5
+       ],
+       [
+        10
+       ]
+      ],
+      0.01
+     ],
+     "expected": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+{
+ "title": "Filtering and missing data",
+ "week": 5,
+ "lesson": 4,
+ "content": "## Filtering rows\n\n```python\ndf[df[\"close\"] > 100]                      # boolean mask, like numpy\ndf[(df[\"close\"] > 100) & (df[\"volume\"] > 1000)]   # use & and |, with parentheses\n```\n\n## Missing values (NaN)\n\nReal data has gaps. pandas shows them as `NaN`.\n\n```python\ns = pd.Series([1, None, 3])\ns.isna()          # [False, True, False]\ns.fillna(0)       # replace\ns.ffill()         # forward fill: copy the last known value\ns.bfill()         # backward fill\ndf.dropna()       # drop rows with any NaN\n```\n\n## apply\n\n`df[\"x\"].apply(func)` runs a function on each value. Prefer vectorized math when you can; use `apply` for custom logic.\n\n## Why it matters\n\nFor prices, forward fill is usually right (the last known price is still the price). Filling with the mean can leak future information, a mistake you will learn to spot in Week 6.\n\nNaN is returned to you as `None` in these exercises so tests can compare it.",
+ "exercises": [
+  {
+   "id": "fill-missing-prices",
+   "title": "Fill Missing Prices",
+   "fn": "fill_missing_prices",
+   "prompt": "`prices` is a list with some `None` values. Forward fill the gaps; if the list starts with gaps, back fill those from the first real value. Return the list.",
+   "starter": "import pandas as pd\n\n\ndef fill_missing_prices(prices):\n    pass\n",
+   "hint": "`pd.Series(prices).ffill().bfill().tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef fill_missing_prices(prices):\n    return pd.Series(prices, dtype=float).ffill().bfill().tolist()\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       null,
+       3
+      ]
+     ],
+     "expected": [
+      1.0,
+      1.0,
+      3.0
+     ]
+    },
+    {
+     "args": [
+      [
+       null,
+       2,
+       null,
+       null,
+       5
+      ]
+     ],
+     "expected": [
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      5.0
+     ]
+    },
+    {
+     "args": [
+      [
+       4,
+       4,
+       4
+      ]
+     ],
+     "expected": [
+      4.0,
+      4.0,
+      4.0
+     ]
+    },
+    {
+     "args": [
+      [
+       null,
+       null,
+       7
+      ]
+     ],
+     "expected": [
+      7.0,
+      7.0,
+      7.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flag-big-moves",
+   "title": "Flag Big Moves",
+   "fn": "flag_big_moves",
+   "prompt": "Return a list of booleans, one per price, that is `True` when the absolute daily return (`pct_change`) is greater than `threshold`. The first day has no return, so it is `False`.",
+   "starter": "import pandas as pd\n\n\ndef flag_big_moves(prices, threshold):\n    pass\n",
+   "hint": "`s.pct_change().abs() > threshold` gives a boolean Series (NaN compares as False).",
+   "solution": "import pandas as pd\n\n\ndef flag_big_moves(prices, threshold):\n    s = pd.Series(prices, dtype=float)\n    return (s.pct_change().abs() > threshold).tolist()\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       110,
+       99,
+       100
+      ],
+      0.05
+     ],
+     "expected": [
+      false,
+      true,
+      true,
+      false
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      0.01
+     ],
+     "expected": [
+      false,
+      false,
+      false
+     ]
+    },
+    {
+     "args": [
+      [
+       50
+      ],
+      0.1
+     ],
+     "expected": [
+      false
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       20,
+       10
+      ],
+      0.5
+     ],
+     "expected": [
+      false,
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drop-incomplete",
+   "title": "Drop Incomplete Rows",
+   "fn": "drop_incomplete",
+   "prompt": "Given `data` (dict of lists, some values `None`), return a DataFrame with every row that has a missing value removed.",
+   "starter": "import pandas as pd\n\n\ndef drop_incomplete(data):\n    pass\n",
+   "hint": "`pd.DataFrame(data).dropna()`.",
+   "solution": "import pandas as pd\n\n\ndef drop_incomplete(data):\n    return pd.DataFrame(data).dropna().reset_index(drop=True)\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      {
+       "a": [
+        1,
+        null,
+        3
+       ],
+       "b": [
+        4,
+        5,
+        6
+       ]
+      }
+     ],
+     "expected": {
+      "a": [
+       1.0,
+       3.0
+      ],
+      "b": [
+       4,
+       6
+      ]
+     }
+    },
+    {
+     "args": [
+      {
+       "a": [
+        1,
+        2
+       ],
+       "b": [
+        3,
+        4
+       ]
+      }
+     ],
+     "expected": {
+      "a": [
+       1,
+       2
+      ],
+      "b": [
+       3,
+       4
+      ]
+     }
+    },
+    {
+     "args": [
+      {
+       "a": [
+        null
+       ],
+       "b": [
+        null
+       ]
+      }
+     ],
+     "expected": {
+      "a": [],
+      "b": []
+     }
+    },
+    {
+     "args": [
+      {
+       "x": [
+        1.5,
+        2.5,
+        null
+       ],
+       "y": [
+        null,
+        1,
+        2
+       ]
+      }
+     ],
+     "expected": {
+      "x": [
+       2.5
+      ],
+      "y": [
+       1.0
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

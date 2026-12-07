@@ -1,0 +1,211 @@
+{
+ "title": "Git and GitHub, README",
+ "week": 8,
+ "lesson": 2,
+ "content": "## Git in five commands\n\nGit saves snapshots of your project so you can go back, compare and share.\n\n```\ngit init                       # start tracking this folder\ngit add .                      # stage changes\ngit commit -m \"Add SMA strategy\"   # save a snapshot\ngit remote add origin <url>    # link to GitHub (once)\ngit push -u origin main        # upload\n```\n\nCheck what changed with `git status` and `git diff`. VS Code has a Source Control panel that does all this with buttons.\n\n## Good commits\n\nSmall commits, each with a short message in the imperative: \"Add max drawdown metric\", not \"stuff\". Commit often.\n\n## .gitignore\n\nLists files git should never track:\n\n```\n.venv/\n__pycache__/\n*.pyc\n.env\ndata/raw/\n```\n\n**Never commit secrets** like API keys. Put them in a `.env` file (ignored) and read them with environment variables.\n\n## The README is your front door\n\nRecruiters read it first. Include:\n\n1. What the project does, in one sentence.\n2. A chart or screenshot of the results.\n3. How to install and run (copy-paste commands).\n4. Key results and honest limitations (costs, overfitting risk).\n5. The project layout.\n\nA repo with a clear README and a results picture stands out.",
+ "exercises": [
+  {
+   "id": "parse-git-status",
+   "title": "Parse git status",
+   "fn": "parse_status",
+   "prompt": "Parse lines from `git status --short`. Each line has a 2-character status then a space then a path. Return a dict with keys `\"modified\"`, `\"added\"`, `\"untracked\"` and `\"deleted\"` mapping to the sorted list of paths. `M` or ` M` means modified, `A` added, `??` untracked, `D` or ` D` deleted. Lines you do not recognise are ignored.",
+   "starter": "def parse_status(lines):\n    pass\n",
+   "hint": "`code = line[:2].strip()` and `path = line[3:]`. Map codes to keys with a dict.",
+   "solution": "def parse_status(lines):\n    names = {\"M\": \"modified\", \"A\": \"added\", \"??\": \"untracked\", \"D\": \"deleted\"}\n    out = {\"modified\": [], \"added\": [], \"untracked\": [], \"deleted\": []}\n    for line in lines:\n        code, path = line[:2].strip(), line[3:]\n        if code in names:\n            out[names[code]].append(path)\n    return {k: sorted(v) for k, v in out.items()}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       " M a.py",
+       "?? b.py",
+       "A  c.py",
+       " D d.py"
+      ]
+     ],
+     "expected": {
+      "modified": [
+       "a.py"
+      ],
+      "added": [
+       "c.py"
+      ],
+      "untracked": [
+       "b.py"
+      ],
+      "deleted": [
+       "d.py"
+      ]
+     }
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": {
+      "modified": [],
+      "added": [],
+      "untracked": [],
+      "deleted": []
+     }
+    },
+    {
+     "args": [
+      [
+       "?? z",
+       "?? a",
+       "xx q"
+      ]
+     ],
+     "expected": {
+      "modified": [],
+      "added": [],
+      "untracked": [
+       "a",
+       "z"
+      ],
+      "deleted": []
+     }
+    },
+    {
+     "args": [
+      [
+       "M  m1",
+       " M m2"
+      ]
+     ],
+     "expected": {
+      "modified": [
+       "m1",
+       "m2"
+      ],
+      "added": [],
+      "untracked": [],
+      "deleted": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "good-commit-message",
+   "title": "Good Commit Message",
+   "fn": "is_good_commit_message",
+   "prompt": "Return `True` if the message is a good commit message: non-empty after stripping, at most 72 characters, does not end with a period, and starts with an uppercase letter.",
+   "starter": "def is_good_commit_message(msg):\n    pass\n",
+   "hint": "Strip first, then check each rule in turn.",
+   "solution": "def is_good_commit_message(msg):\n    msg = msg.strip()\n    return bool(msg) and len(msg) <= 72 and not msg.endswith(\".\") and msg[0].isupper()\n",
+   "tests": [
+    {
+     "args": [
+      "Add SMA strategy"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "fixed stuff"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "Add metrics."
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      "  Update README  "
+     ],
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "gitignore-match",
+   "title": "Gitignore Match",
+   "fn": "is_ignored",
+   "prompt": "Given a list of `patterns` (like `*.pyc`, `.venv/`, `.env`) and a file `path`, return `True` if the path is ignored. A pattern ending in `/` ignores anything inside that folder at any depth. Other patterns are matched against the file name (last part of the path) using `fnmatch.fnmatch`.",
+   "starter": "import fnmatch\n\n\ndef is_ignored(patterns, path):\n    pass\n",
+   "hint": "Split the path by `/`. For folder patterns check whether the folder name is among the parent parts.",
+   "solution": "import fnmatch\n\n\ndef is_ignored(patterns, path):\n    parts = path.split(\"/\")\n    name, folders = parts[-1], parts[:-1]\n    for pat in patterns:\n        if pat.endswith(\"/\"):\n            if pat[:-1] in folders:\n                return True\n        elif fnmatch.fnmatch(name, pat):\n            return True\n    return False\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "*.pyc",
+       ".venv/",
+       ".env"
+      ],
+      "src/a.pyc"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       "*.pyc",
+       ".venv/",
+       ".env"
+      ],
+      ".venv/lib/x.py"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       "*.pyc",
+       ".venv/",
+       ".env"
+      ],
+      "src/a.py"
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      [
+       "data/"
+      ],
+      "x/data/raw.csv"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       ".env"
+      ],
+      "config/.env"
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [],
+      "a.py"
+     ],
+     "expected": false
+    }
+   ]
+  }
+ ]
+}

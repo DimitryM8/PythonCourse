@@ -1,0 +1,236 @@
+{
+ "title": "numpy arrays",
+ "week": 5,
+ "lesson": 1,
+ "content": "## Why numpy\n\nPython lists are flexible but slow for math. A numpy **array** stores numbers compactly and does math on **all elements at once** (this is called vectorization).\n\n```python\nimport numpy as np\n\na = np.array([1.0, 2.0, 3.0])\na * 2            # array([2., 4., 6.])\na + a            # array([2., 4., 6.])\na.sum(); a.mean(); a.max()\n```\n\nNo loop needed. Compare with a list, where you would write `[x * 2 for x in xs]`.\n\n## Slicing gives views and math on slices\n\n```python\np = np.array([100, 102, 101, 105])\np[1:] / p[:-1] - 1      # daily returns, all at once\n```\n\n`p[1:]` is every price except the first, `p[:-1]` every price except the last. Dividing them pairs each day with the previous day.\n\n## Useful helpers\n\n`np.round(a, 4)`, `np.zeros(n)`, `np.arange(5)`, `np.dot(a, b)`, `a.tolist()`.\n\nIn these exercises, numpy values you return are converted automatically, so you can return arrays directly.\n\nThe first time you run a numpy exercise, Python loads numpy (a few seconds). After that it is instant.",
+ "exercises": [
+  {
+   "id": "vectorized-returns",
+   "title": "Vectorized Returns",
+   "fn": "vectorized_returns",
+   "prompt": "Given a list of `prices`, return a numpy array of daily returns `price[t] / price[t-1] - 1` rounded to 4 decimals. No loops. For fewer than 2 prices return an empty array.",
+   "starter": "import numpy as np\n\n\ndef vectorized_returns(prices):\n    pass\n",
+   "hint": "`p = np.array(prices, dtype=float)` then `p[1:] / p[:-1] - 1` and `np.round`.",
+   "solution": "import numpy as np\n\n\ndef vectorized_returns(prices):\n    p = np.array(prices, dtype=float)\n    return np.round(p[1:] / p[:-1] - 1, 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       102,
+       101,
+       105
+      ]
+     ],
+     "expected": [
+      0.02,
+      -0.0098,
+      0.0396
+     ]
+    },
+    {
+     "args": [
+      [
+       50,
+       50,
+       50
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       10
+      ]
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       100,
+       90,
+       99
+      ]
+     ],
+     "expected": [
+      -0.1,
+      0.1
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       4,
+       8
+      ]
+     ],
+     "expected": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "normalize-array",
+   "title": "Normalize Array",
+   "fn": "normalize_array",
+   "prompt": "Scale values to the range 0 to 1 with `(x - min) / (max - min)`, rounded to 4 decimals. If all values are equal return zeros.",
+   "starter": "import numpy as np\n\n\ndef normalize_array(values):\n    pass\n",
+   "hint": "Use `a.min()` and `a.max()`. Check `mx == mn` first.",
+   "solution": "import numpy as np\n\n\ndef normalize_array(values):\n    a = np.array(values, dtype=float)\n    mn, mx = a.min(), a.max()\n    if mx == mn:\n        return np.zeros(len(a))\n    return np.round((a - mn) / (mx - mn), 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.5,
+      1.0
+     ]
+    },
+    {
+     "args": [
+      [
+       5,
+       5,
+       5
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       0,
+       5
+      ]
+     ],
+     "expected": [
+      1.0,
+      0.0,
+      0.5
+     ]
+    },
+    {
+     "args": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "expected": [
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "args": [
+      [
+       3,
+       9,
+       6,
+       12
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.6667,
+      0.3333,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "portfolio-value",
+   "title": "Portfolio Value",
+   "fn": "portfolio_value",
+   "prompt": "Given `prices` and `quantities` lists of equal length, return the total value `sum(price * qty)` as a float rounded to 2 decimals. Use `np.dot`.",
+   "starter": "import numpy as np\n\n\ndef portfolio_value(prices, quantities):\n    pass\n",
+   "hint": "`np.dot(a, b)` multiplies pairwise and sums. Wrap in `float(...)` and `round`.",
+   "solution": "import numpy as np\n\n\ndef portfolio_value(prices, quantities):\n    return round(float(np.dot(prices, quantities)), 2)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       200
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "expected": 500.0
+    },
+    {
+     "args": [
+      [
+       0.5,
+       0.25
+      ],
+      [
+       10,
+       4
+      ]
+     ],
+     "expected": 6.0
+    },
+    {
+     "args": [
+      [],
+      []
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       65000.5,
+       3200
+      ],
+      [
+       0.1,
+       2
+      ]
+     ],
+     "expected": 12900.05
+    }
+   ]
+  }
+ ]
+}

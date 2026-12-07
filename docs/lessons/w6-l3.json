@@ -1,0 +1,208 @@
+{
+ "title": "Returns and drawdown",
+ "week": 6,
+ "lesson": 3,
+ "content": "## Cumulative return\n\nIf daily returns are `r1, r2, r3`, your total return is not the sum. It compounds:\n\n```python\ntotal = (1 + r1) * (1 + r2) * (1 + r3) - 1\n```\n\nWith numpy: `np.prod(1 + r) - 1`.\n\n## Drawdown\n\n**Drawdown** is how far the account is below its previous peak, as a fraction.\n\n```python\npeak = np.maximum.accumulate(equity)   # highest value so far\ndrawdown = equity / peak - 1           # 0 at a new high, negative below it\nmax_dd = drawdown.min()                # the worst one\n```\n\nA -0.25 max drawdown means at its worst the account was 25% below a previous peak. Traders care about this almost as much as total return, because large drawdowns are hard to live with and require big gains to recover (a -50% loss needs +100%).",
+ "exercises": [
+  {
+   "id": "cumulative-return",
+   "title": "Cumulative Return",
+   "fn": "cumulative_return",
+   "prompt": "Return the total compounded return of the list `returns` as a float rounded to 4 decimals. An empty list gives `0.0`.",
+   "starter": "import numpy as np\n\n\ndef cumulative_return(returns):\n    pass\n",
+   "hint": "`np.prod(1 + np.array(returns)) - 1`. (The product of an empty array is 1.)",
+   "solution": "import numpy as np\n\n\ndef cumulative_return(returns):\n    return round(float(np.prod(1 + np.array(returns, dtype=float)) - 1), 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       0.1,
+       0.1
+      ]
+     ],
+     "expected": 0.21
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       0.5,
+       -0.5
+      ]
+     ],
+     "expected": -0.25
+    },
+    {
+     "args": [
+      [
+       0.01,
+       0.02,
+       -0.01,
+       0.03
+      ]
+     ],
+     "expected": 0.0505
+    },
+    {
+     "args": [
+      [
+       -0.1
+      ]
+     ],
+     "expected": -0.1
+    }
+   ]
+  },
+  {
+   "id": "drawdown-series",
+   "title": "Drawdown Series",
+   "fn": "drawdown_series",
+   "prompt": "Given a list of equity values, return the list of drawdowns `equity / running_peak - 1`, rounded to 4 decimals.",
+   "starter": "import numpy as np\n\n\ndef drawdown_series(equity):\n    pass\n",
+   "hint": "`np.maximum.accumulate(e)` is the running peak.",
+   "solution": "import numpy as np\n\n\ndef drawdown_series(equity):\n    e = np.array(equity, dtype=float)\n    return np.round(e / np.maximum.accumulate(e) - 1, 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       120,
+       90,
+       130
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      -0.25,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       10,
+       10
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       5,
+       4,
+       3
+      ]
+     ],
+     "expected": [
+      0.0,
+      -0.2,
+      -0.4
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       110,
+       99,
+       121,
+       60
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      -0.1,
+      0.0,
+      -0.5041
+     ]
+    }
+   ]
+  },
+  {
+   "id": "max-drawdown",
+   "title": "Max Drawdown",
+   "fn": "max_drawdown",
+   "prompt": "Return the maximum drawdown of the equity list as a negative float rounded to 4 decimals (0.0 if the account never fell below a peak).",
+   "starter": "import numpy as np\n\n\ndef max_drawdown(equity):\n    pass\n",
+   "hint": "Compute the drawdown series and take its `min()`.",
+   "solution": "import numpy as np\n\n\ndef max_drawdown(equity):\n    e = np.array(equity, dtype=float)\n    return round(float((e / np.maximum.accumulate(e) - 1).min()), 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       120,
+       90,
+       130
+      ]
+     ],
+     "expected": -0.25
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       100,
+       50,
+       75,
+       25
+      ]
+     ],
+     "expected": -0.75
+    },
+    {
+     "args": [
+      [
+       10,
+       9,
+       8,
+       9,
+       10,
+       11
+      ]
+     ],
+     "expected": -0.2
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": 0.0
+    }
+   ]
+  }
+ ]
+}

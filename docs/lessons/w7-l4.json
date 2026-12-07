@@ -1,0 +1,201 @@
+{
+ "title": "Feature engineering",
+ "week": 7,
+ "lesson": 4,
+ "content": "## Features are everything\n\nModels only see the numbers you give them. Good features matter more than a fancy model.\n\n## Rolling form (sports and markets)\n\n\"How has this team done in its last 5 games?\" is a rolling average. The critical rule: **use only information available before the thing you predict**.\n\n```python\nform = results.shift(1).rolling(5).mean()\n```\n\nThe `shift(1)` makes sure a game's own result is never part of its own feature.\n\n## Encoding categories\n\nModels need numbers. Turn \"home/away\" into 1/0, and teams or symbols into columns with `pd.get_dummies`.\n\n## Elo ratings\n\nA simple rating system used in sports. After each game the winner gains points and the loser loses them, by an amount that depends on how surprising the result was.\n\n```python\nexpected_a = 1 / (1 + 10 ** ((rb - ra) / 400))\nra_new = ra + k * (score_a - expected_a)\n```\n\n`score_a` is 1 for a win, 0 for a loss, 0.5 for a draw. An Elo rating is a strong single feature for a match predictor.",
+ "exercises": [
+  {
+   "id": "rolling-form",
+   "title": "Rolling Form Feature",
+   "fn": "rolling_form",
+   "prompt": "`results` is a list of 1 (win) / 0 (loss) per game in time order. Return each game's form: the mean of the previous `k` results (not including the game itself), rounded to 4 decimals. Games without `k` previous results are `None`.",
+   "starter": "import pandas as pd\n\n\ndef rolling_form(results, k):\n    pass\n",
+   "hint": "`pd.Series(results).shift(1).rolling(k).mean()`.",
+   "solution": "import pandas as pd\n\n\ndef rolling_form(results, k):\n    return pd.Series(results, dtype=float).shift(1).rolling(k).mean().round(4).tolist()\n",
+   "packages": [
+    "pandas",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       0,
+       1,
+       1,
+       0
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      null,
+      0.5,
+      0.5,
+      1.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       1,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "args": [
+      [
+       0,
+       1
+      ],
+      1
+     ],
+     "expected": [
+      null,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       0,
+       0,
+       1,
+       1,
+       0,
+       1
+      ],
+      3
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      0.3333,
+      0.3333,
+      0.6667,
+      0.6667
+     ]
+    }
+   ]
+  },
+  {
+   "id": "home-away-encoding",
+   "title": "Home/Away Encoding",
+   "fn": "encode_home_away",
+   "prompt": "Given a list of strings `\"home\"` or `\"away\"`, return a list of `1` for home and `0` for away. Anything else raises a `ValueError`.",
+   "starter": "def encode_home_away(venues):\n    pass\n",
+   "hint": "Use a dict `{\"home\": 1, \"away\": 0}`. A missing key raises `KeyError`; convert it with `try/except` or check with `in`.",
+   "solution": "def encode_home_away(venues):\n    mapping = {\"home\": 1, \"away\": 0}\n    out = []\n    for v in venues:\n        if v not in mapping:\n            raise ValueError(f\"bad venue: {v}\")\n        out.append(mapping[v])\n    return out\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "home",
+       "away",
+       "home"
+      ]
+     ],
+     "expected": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       "away"
+      ]
+     ],
+     "expected": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elo-update",
+   "title": "Simple Elo Update",
+   "fn": "elo_update",
+   "prompt": "Return the new ratings `[new_a, new_b]` after a game, rounded to 2 decimals. `score_a` is 1 if A won, 0 if A lost, 0.5 for a draw. Expected score for A is `1 / (1 + 10 ** ((rb - ra) / 400))`. A's new rating is `ra + k * (score_a - expected_a)` and B's change is the opposite. Default `k = 20`.",
+   "starter": "def elo_update(ra, rb, score_a, k=20):\n    pass\n",
+   "hint": "B's rating changes by `-(delta)` where `delta = k * (score_a - expected_a)`.",
+   "solution": "def elo_update(ra, rb, score_a, k=20):\n    expected_a = 1 / (1 + 10 ** ((rb - ra) / 400))\n    delta = k * (score_a - expected_a)\n    return [round(ra + delta, 2), round(rb - delta, 2)]\n",
+   "tests": [
+    {
+     "args": [
+      1500,
+      1500,
+      1
+     ],
+     "expected": [
+      1510.0,
+      1490.0
+     ]
+    },
+    {
+     "args": [
+      1600,
+      1400,
+      1
+     ],
+     "expected": [
+      1604.81,
+      1395.19
+     ]
+    },
+    {
+     "args": [
+      1600,
+      1400,
+      0
+     ],
+     "expected": [
+      1584.81,
+      1415.19
+     ]
+    },
+    {
+     "args": [
+      1500,
+      1500,
+      0.5
+     ],
+     "expected": [
+      1500.0,
+      1500.0
+     ]
+    },
+    {
+     "args": [
+      1400,
+      1600,
+      1,
+      32
+     ],
+     "expected": [
+      1424.31,
+      1575.69
+     ]
+    }
+   ]
+  }
+ ]
+}

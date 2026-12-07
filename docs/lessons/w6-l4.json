@@ -1,0 +1,276 @@
+{
+ "title": "Signals",
+ "week": 6,
+ "lesson": 4,
+ "content": "## From indicator to position\n\nA **signal** says what you want to hold. A simple moving-average crossover strategy:\n\n- Signal is `1` (hold the asset) when the fast average is above the slow one.\n- Otherwise `0` (stay in cash).\n\n```python\nfast = close.rolling(2).mean()\nslow = close.rolling(4).mean()\nsignal = (fast > slow).astype(int)       # NaN compares False, so early days are 0\n```\n\n## The lookahead bug\n\nThe signal at the close of day t uses day t's close. You can only act **after** seeing it, so your position for day t+1 is today's signal. If you multiply today's signal by today's return you are cheating: you \"knew\" the day's return before you chose.\n\nThe fix is one word:\n\n```python\nposition = signal.shift(1).fillna(0)\nstrategy_return = position * close.pct_change()\n```\n\nLookahead bias is the most common reason a backtest looks amazing and then loses real money. Learn to spot it.",
+ "exercises": [
+  {
+   "id": "generate-signals",
+   "title": "Generate Signals",
+   "fn": "generate_signals",
+   "prompt": "Given `closes`, a `fast` and a `slow` window, return a list of `1`/`0` ints: `1` when the fast rolling mean is greater than the slow rolling mean, else `0` (including days where either mean does not exist yet).",
+   "starter": "import pandas as pd\n\n\ndef generate_signals(closes, fast, slow):\n    pass\n",
+   "hint": "`(s.rolling(fast).mean() > s.rolling(slow).mean()).astype(int).tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef generate_signals(closes, fast, slow):\n    s = pd.Series(closes, dtype=float)\n    return (s.rolling(fast).mean() > s.rolling(slow).mean()).astype(int).tolist()\n",
+   "packages": [
+    "pandas",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      2,
+      4
+     ],
+     "expected": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1
+      ],
+      2,
+      3
+     ],
+     "expected": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       3,
+       2,
+       4,
+       3,
+       5,
+       4
+      ],
+      2,
+      3
+     ],
+     "expected": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       5,
+       5,
+       5,
+       5
+      ],
+      1,
+      2
+     ],
+     "expected": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shift-signals",
+   "title": "Shift to Avoid Lookahead",
+   "fn": "positions_from_signals",
+   "prompt": "Turn signals into positions that you actually hold the next day: shift the signals forward by one day and fill the first day with `0`. Return a list of ints.",
+   "starter": "import pandas as pd\n\n\ndef positions_from_signals(signals):\n    pass\n",
+   "hint": "`pd.Series(signals).shift(1).fillna(0).astype(int).tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef positions_from_signals(signals):\n    return pd.Series(signals).shift(1).fillna(0).astype(int).tolist()\n",
+   "packages": [
+    "pandas",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "args": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       1
+      ]
+     ],
+     "expected": [
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      1,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strategy-returns",
+   "title": "Strategy Returns",
+   "fn": "strategy_returns",
+   "prompt": "Given `closes` and `signals` (same length), return the strategy's daily returns: yesterday's signal times today's return, rounded to 4 decimals. The first day is `0.0`.",
+   "starter": "import pandas as pd\n\n\ndef strategy_returns(closes, signals):\n    pass\n",
+   "hint": "`position = signals.shift(1)`; multiply by `closes.pct_change()`; `fillna(0)`.",
+   "solution": "import pandas as pd\n\n\ndef strategy_returns(closes, signals):\n    c = pd.Series(closes, dtype=float)\n    pos = pd.Series(signals, dtype=float).shift(1)\n    return (pos * c.pct_change()).fillna(0).round(4).tolist()\n",
+   "packages": [
+    "pandas",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       110,
+       99,
+       108
+      ],
+      [
+       1,
+       1,
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.1,
+      -0.1,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       11
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.1
+     ]
+    },
+    {
+     "args": [
+      [
+       5,
+       6,
+       7
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       90,
+       81,
+       90
+      ],
+      [
+       1,
+       0,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      0.0,
+      -0.1,
+      -0.0,
+      0.1111
+     ]
+    }
+   ]
+  }
+ ]
+}

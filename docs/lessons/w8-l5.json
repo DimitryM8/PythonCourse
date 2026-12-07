@@ -1,0 +1,166 @@
+{
+ "title": "Testing and config",
+ "week": 8,
+ "lesson": 5,
+ "content": "## Why tests\n\nA test is code that checks your code. When you change something later, tests tell you right away if you broke it. A backtester with tests for its metrics is far more trustworthy.\n\n## pytest\n\n```python\n# tests/test_metrics.py\nfrom backtester.metrics import max_drawdown\n\ndef test_max_drawdown_simple():\n    assert max_drawdown([100, 50, 75]) == -0.5\n\ndef test_no_drawdown():\n    assert max_drawdown([1, 2, 3]) == 0.0\n```\n\nRun them all with `pytest`. Each `test_` function passes if no `assert` fails. Test normal cases, edge cases (empty input, one element) and cases that must raise errors:\n\n```python\nimport pytest\nwith pytest.raises(ValueError):\n    parse_side(\"hold\")\n```\n\n## Config instead of hard-coded numbers\n\nPut parameters (fees, windows, symbols) in a config file so you can change them without editing code:\n\n```\n# config.ini style\nfee_rate = 0.001\nfast = 10\nslow = 50\nsymbols = BTC/USDT,ETH/USDT\n```\n\n## Logging\n\n`print` is for quick checks. For real programs use `logging`:\n\n```python\nimport logging\nlogging.basicConfig(level=logging.INFO)\nlogging.info(\"Loaded %d candles\", len(df))\n```\n\nIt adds timestamps and levels, and you can turn detail up or down.",
+ "exercises": [
+  {
+   "id": "mini-test-runner",
+   "title": "Mini Test Runner",
+   "fn": "run_tests",
+   "prompt": "Write a tiny test runner. `source` is Python code defining a function, `fn_name` is its name and `cases` is a list of `[args_list, expected]`. Run the function on every case and return a list of `\"pass\"` or `\"fail\"` strings. If the function raises an exception, that case is `\"fail\"`.",
+   "starter": "def run_tests(source, fn_name, cases):\n    pass\n",
+   "hint": "`ns = {}; exec(source, ns); fn = ns[fn_name]`. Wrap each call in `try`/`except`.",
+   "solution": "def run_tests(source, fn_name, cases):\n    ns = {}\n    exec(source, ns)\n    fn = ns[fn_name]\n    results = []\n    for args, expected in cases:\n        try:\n            results.append(\"pass\" if fn(*args) == expected else \"fail\")\n        except Exception:\n            results.append(\"fail\")\n    return results\n",
+   "tests": [
+    {
+     "args": [
+      "def add(a, b):\n    return a + b",
+      "add",
+      [
+       [
+        [
+         1,
+         2
+        ],
+        3
+       ],
+       [
+        [
+         0,
+         0
+        ],
+        1
+       ],
+       [
+        [
+         "a",
+         "b"
+        ],
+        "ab"
+       ]
+      ]
+     ],
+     "expected": [
+      "pass",
+      "fail",
+      "pass"
+     ]
+    },
+    {
+     "args": [
+      "def half(x):\n    return x // 0",
+      "half",
+      [
+       [
+        [
+         4
+        ],
+        2
+       ]
+      ]
+     ],
+     "expected": [
+      "fail"
+     ]
+    },
+    {
+     "args": [
+      "def sq(x):\n    return x * x",
+      "sq",
+      []
+     ],
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "config-loader",
+   "title": "Config Loader",
+   "fn": "load_config",
+   "prompt": "Parse `key = value` lines into a dict. Ignore blank lines and lines starting with `#`. Convert values: integers like `10` to `int`, decimals like `0.001` to `float`, `true`/`false` (any case) to booleans, and everything else stays a string with spaces trimmed. A value with commas, like `BTC/USDT,ETH/USDT`, becomes a list of trimmed strings.",
+   "starter": "def load_config(text):\n    pass\n",
+   "hint": "Split each line on the first `=` with `partition`. Try `int(...)`, then `float(...)`, in `try` blocks.",
+   "solution": "def load_config(text):\n    cfg = {}\n    for line in text.splitlines():\n        line = line.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        key, _, value = line.partition(\"=\")\n        key, value = key.strip(), value.strip()\n        if \",\" in value:\n            cfg[key] = [v.strip() for v in value.split(\",\")]\n            continue\n        if value.lower() in (\"true\", \"false\"):\n            cfg[key] = value.lower() == \"true\"\n            continue\n        try:\n            cfg[key] = int(value)\n        except ValueError:\n            try:\n                cfg[key] = float(value)\n            except ValueError:\n                cfg[key] = value\n    return cfg\n",
+   "tests": [
+    {
+     "args": [
+      "fee_rate = 0.001\nfast = 10\n# note\nsymbols = BTC/USDT, ETH/USDT\n"
+     ],
+     "expected": {
+      "fee_rate": 0.001,
+      "fast": 10,
+      "symbols": [
+       "BTC/USDT",
+       "ETH/USDT"
+      ]
+     }
+    },
+    {
+     "args": [
+      "debug = True\nname = my run\n"
+     ],
+     "expected": {
+      "debug": true,
+      "name": "my run"
+     }
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": {}
+    },
+    {
+     "args": [
+      "x=1\ny = 2.5\nz = false"
+     ],
+     "expected": {
+      "x": 1,
+      "y": 2.5,
+      "z": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "format-log",
+   "title": "Format a Log Line",
+   "fn": "format_log",
+   "prompt": "Return a log line in the form `[LEVEL] message`, where `LEVEL` is uppercased and padded on the right to 5 characters (so `[INFO ] hi` and `[ERROR] hi`). Raise `ValueError` if the level is not one of `debug`, `info`, `warning`, `error`. Use `warning` as `WARN` (so `[WARN ] hi`).",
+   "starter": "def format_log(level, message):\n    pass\n",
+   "hint": "A dict can map levels to labels: `{\"warning\": \"WARN\", ...}`. Pad with `:<5`.",
+   "solution": "def format_log(level, message):\n    labels = {\"debug\": \"DEBUG\", \"info\": \"INFO\", \"warning\": \"WARN\", \"error\": \"ERROR\"}\n    if level not in labels:\n        raise ValueError(f\"bad level: {level}\")\n    return f\"[{labels[level]:<5}] {message}\"\n",
+   "tests": [
+    {
+     "args": [
+      "info",
+      "hi"
+     ],
+     "expected": "[INFO ] hi"
+    },
+    {
+     "args": [
+      "error",
+      "boom"
+     ],
+     "expected": "[ERROR] boom"
+    },
+    {
+     "args": [
+      "warning",
+      "careful"
+     ],
+     "expected": "[WARN ] careful"
+    },
+    {
+     "args": [
+      "debug",
+      "x"
+     ],
+     "expected": "[DEBUG] x"
+    }
+   ]
+  }
+ ]
+}

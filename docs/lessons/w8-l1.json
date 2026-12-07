@@ -1,0 +1,141 @@
+{
+ "title": "Project structure and venv",
+ "week": 8,
+ "lesson": 1,
+ "content": "## Why structure matters\n\nYour two capstone projects (a crypto backtester and an NBA match predictor) will be read by recruiters. A clean layout shows you can build real software.\n\n```\nbacktester/\n  README.md\n  requirements.txt\n  .gitignore\n  src/\n    backtester/\n      __init__.py\n      data.py\n      strategy.py\n      engine.py\n      metrics.py\n  tests/\n    test_metrics.py\n  notebooks/\n  data/            (ignored by git if large)\n```\n\nOne file per idea, short functions, clear names. Keep data fetching, strategy logic, the engine and metrics in separate modules. This is where the Strategy pattern from Week 3 pays off.\n\n## Virtual environments\n\nEach project gets its own isolated Python packages:\n\n```\npython -m venv .venv\nsource .venv/bin/activate          # Windows: .venv\\Scripts\\activate\npip install pandas numpy matplotlib\npip freeze > requirements.txt\n```\n\n`requirements.txt` lists the packages (`pandas==2.2.2`) so anyone can recreate your setup with `pip install -r requirements.txt`.\n\nNever commit the `.venv` folder.\n\n## Run in VS Code\n\nOpen the project folder, choose the `.venv` interpreter (Ctrl+Shift+P, \"Python: Select Interpreter\"), and run files with the play button or `python src/backtester/engine.py`.",
+ "exercises": [
+  {
+   "id": "parse-requirements",
+   "title": "Parse requirements.txt",
+   "fn": "parse_requirements",
+   "prompt": "Given the text of a `requirements.txt`, return a dict of package name to pinned version for lines like `pandas==2.2.2`. For lines without `==` use `None` as the version. Ignore blank lines and comment lines starting with `#`.",
+   "starter": "def parse_requirements(text):\n    pass\n",
+   "hint": "Strip each line; skip empty ones and ones starting with `#`. Use `line.partition(\"==\")`.",
+   "solution": "def parse_requirements(text):\n    out = {}\n    for line in text.splitlines():\n        line = line.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        name, sep, version = line.partition(\"==\")\n        out[name.strip()] = version.strip() if sep else None\n    return out\n",
+   "tests": [
+    {
+     "args": [
+      "pandas==2.2.2\nnumpy==1.26.4\n"
+     ],
+     "expected": {
+      "pandas": "2.2.2",
+      "numpy": "1.26.4"
+     }
+    },
+    {
+     "args": [
+      "# deps\nrequests\n\nccxt==4.3.0\n"
+     ],
+     "expected": {
+      "requests": null,
+      "ccxt": "4.3.0"
+     }
+    },
+    {
+     "args": [
+      ""
+     ],
+     "expected": {}
+    },
+    {
+     "args": [
+      "scikit-learn==1.5.0 \n  matplotlib  "
+     ],
+     "expected": {
+      "scikit-learn": "1.5.0",
+      "matplotlib": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "source-files",
+   "title": "Find Source Files",
+   "fn": "source_files",
+   "prompt": "Given a list of file paths in a project, return the sorted list of Python source files that should be committed: paths ending in `.py` that do **not** start with `.venv/` or contain `__pycache__`.",
+   "starter": "def source_files(paths):\n    pass\n",
+   "hint": "Filter with `endswith(\".py\")`, `startswith(\".venv/\")` and `\"__pycache__\" in path`.",
+   "solution": "def source_files(paths):\n    return sorted(p for p in paths if p.endswith(\".py\") and not p.startswith(\".venv/\") and \"__pycache__\" not in p)\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "src/a.py",
+       ".venv/lib/x.py",
+       "README.md",
+       "src/__pycache__/a.py",
+       "tests/test_a.py"
+      ]
+     ],
+     "expected": [
+      "src/a.py",
+      "tests/test_a.py"
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       "main.py"
+      ]
+     ],
+     "expected": [
+      "main.py"
+     ]
+    },
+    {
+     "args": [
+      [
+       "b.py",
+       "a.py"
+      ]
+     ],
+     "expected": [
+      "a.py",
+      "b.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "module-name",
+   "title": "Module Names",
+   "fn": "module_name",
+   "prompt": "Convert a file path like `src/backtester/engine.py` into the import name `backtester.engine`: drop a leading `src/`, drop the `.py` extension and replace `/` with `.`.",
+   "starter": "def module_name(path):\n    pass\n",
+   "hint": "Use `removeprefix`, `removesuffix` and `replace`.",
+   "solution": "def module_name(path):\n    return path.removeprefix(\"src/\").removesuffix(\".py\").replace(\"/\", \".\")\n",
+   "tests": [
+    {
+     "args": [
+      "src/backtester/engine.py"
+     ],
+     "expected": "backtester.engine"
+    },
+    {
+     "args": [
+      "tests/test_a.py"
+     ],
+     "expected": "tests.test_a"
+    },
+    {
+     "args": [
+      "main.py"
+     ],
+     "expected": "main"
+    },
+    {
+     "args": [
+      "src/pkg/__init__.py"
+     ],
+     "expected": "pkg.__init__"
+    }
+   ]
+  }
+ ]
+}

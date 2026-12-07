@@ -457,27 +457,123 @@
    "lessons": [
     {
      "title": "numpy arrays",
-     "file": null
+     "file": "w5-l1.json",
+     "exercises": [
+      {
+       "id": "vectorized-returns",
+       "title": "Vectorized Returns"
+      },
+      {
+       "id": "normalize-array",
+       "title": "Normalize Array"
+      },
+      {
+       "id": "portfolio-value",
+       "title": "Portfolio Value"
+      }
+     ]
     },
     {
      "title": "Indexing and broadcasting",
-     "file": null
+     "file": "w5-l2.json",
+     "exercises": [
+      {
+       "id": "boolean-mask-filter",
+       "title": "Boolean Mask Filter"
+      },
+      {
+       "id": "rolling-std-np",
+       "title": "Rolling Std"
+      },
+      {
+       "id": "correlation",
+       "title": "Correlation"
+      },
+      {
+       "id": "center-columns",
+       "title": "Center Columns"
+      }
+     ]
     },
     {
      "title": "DataFrames",
-     "file": null
+     "file": "w5-l3.json",
+     "exercises": [
+      {
+       "id": "select-columns",
+       "title": "Select Columns"
+      },
+      {
+       "id": "top-volume-days",
+       "title": "Top Volume Days"
+      },
+      {
+       "id": "add-range-column",
+       "title": "Add Range Column"
+      }
+     ]
     },
     {
      "title": "Filtering and missing data",
-     "file": null
+     "file": "w5-l4.json",
+     "exercises": [
+      {
+       "id": "fill-missing-prices",
+       "title": "Fill Missing Prices"
+      },
+      {
+       "id": "flag-big-moves",
+       "title": "Flag Big Moves"
+      },
+      {
+       "id": "drop-incomplete",
+       "title": "Drop Incomplete Rows"
+      }
+     ]
     },
     {
      "title": "groupby, merge, resample",
-     "file": null
+     "file": "w5-l5.json",
+     "exercises": [
+      {
+       "id": "groupby-mean",
+       "title": "Group Mean"
+      },
+      {
+       "id": "merge-two-frames",
+       "title": "Merge Two Frames"
+      },
+      {
+       "id": "monthly-returns",
+       "title": "Monthly Returns"
+      },
+      {
+       "id": "weekly-ohlc",
+       "title": "Weekly OHLC"
+      }
+     ]
     },
     {
      "title": "rolling, shift, pct_change",
-     "file": null
+     "file": "w5-l6.json",
+     "exercises": [
+      {
+       "id": "sma-column",
+       "title": "SMA Column"
+      },
+      {
+       "id": "daily-return-column",
+       "title": "Daily Return Column"
+      },
+      {
+       "id": "rolling-volatility",
+       "title": "Rolling Volatility"
+      },
+      {
+       "id": "lagged-signal",
+       "title": "Lagged Signal"
+      }
+     ]
     }
    ]
   },
@@ -486,27 +582,115 @@
    "lessons": [
     {
      "title": "matplotlib basics",
-     "file": null
+     "file": "w6-l1.json",
+     "exercises": [
+      {
+       "id": "line-chart",
+       "title": "Line Chart"
+      },
+      {
+       "id": "bar-chart",
+       "title": "Bar Chart"
+      },
+      {
+       "id": "two-subplots",
+       "title": "Subplot Layout"
+      }
+     ]
     },
     {
      "title": "Price and equity curves",
-     "file": null
+     "file": "w6-l2.json",
+     "exercises": [
+      {
+       "id": "add-indicator",
+       "title": "Add Indicator Series"
+      },
+      {
+       "id": "equity-curve",
+       "title": "Equity Curve"
+      },
+      {
+       "id": "plot-equity",
+       "title": "Plot Equity"
+      }
+     ]
     },
     {
      "title": "Returns and drawdown",
-     "file": null
+     "file": "w6-l3.json",
+     "exercises": [
+      {
+       "id": "cumulative-return",
+       "title": "Cumulative Return"
+      },
+      {
+       "id": "drawdown-series",
+       "title": "Drawdown Series"
+      },
+      {
+       "id": "max-drawdown",
+       "title": "Max Drawdown"
+      }
+     ]
     },
     {
      "title": "Signals",
-     "file": null
+     "file": "w6-l4.json",
+     "exercises": [
+      {
+       "id": "generate-signals",
+       "title": "Generate Signals"
+      },
+      {
+       "id": "shift-signals",
+       "title": "Shift to Avoid Lookahead"
+      },
+      {
+       "id": "strategy-returns",
+       "title": "Strategy Returns"
+      }
+     ]
     },
     {
      "title": "Backtester class",
-     "file": null
+     "file": "w6-l5.json",
+     "exercises": [
+      {
+       "id": "execute-order",
+       "title": "Execute Order"
+      },
+      {
+       "id": "backtest-loop",
+       "title": "Backtest Loop"
+      },
+      {
+       "id": "apply-fees",
+       "title": "Apply Fees"
+      }
+     ]
     },
     {
      "title": "Metrics and pitfalls",
-     "file": null
+     "file": "w6-l6.json",
+     "exercises": [
+      {
+       "id": "sharpe-ratio",
+       "title": "Sharpe Ratio"
+      },
+      {
+       "id": "win-rate",
+       "title": "Win Rate"
+      },
+      {
+       "id": "lookahead-bug",
+       "title": "Spot the Lookahead Bug"
+      },
+      {
+       "id": "split-by-date",
+       "title": "Train/Test Split by Date"
+      }
+     ]
     }
    ]
   },
@@ -515,27 +699,115 @@
    "lessons": [
     {
      "title": "ML framing and splits",
-     "file": null
+     "file": "w7-l1.json",
+     "exercises": [
+      {
+       "id": "build-label",
+       "title": "Build Label"
+      },
+      {
+       "id": "chronological-split",
+       "title": "Chronological Split"
+      },
+      {
+       "id": "make-features",
+       "title": "Lag Features"
+      }
+     ]
     },
     {
      "title": "Linear and logistic regression",
-     "file": null
+     "file": "w7-l2.json",
+     "exercises": [
+      {
+       "id": "fit-predict-linear",
+       "title": "Fit and Predict"
+      },
+      {
+       "id": "fit-logistic",
+       "title": "Fit a Classifier"
+      },
+      {
+       "id": "threshold-predictions",
+       "title": "Threshold Predictions"
+      }
+     ]
     },
     {
      "title": "Trees and forests",
-     "file": null
+     "file": "w7-l3.json",
+     "exercises": [
+      {
+       "id": "fit-tree",
+       "title": "Fit a Tree"
+      },
+      {
+       "id": "feature-importances",
+       "title": "Feature Importances"
+      },
+      {
+       "id": "forest-predict",
+       "title": "Random Forest"
+      }
+     ]
     },
     {
      "title": "Feature engineering",
-     "file": null
+     "file": "w7-l4.json",
+     "exercises": [
+      {
+       "id": "rolling-form",
+       "title": "Rolling Form Feature"
+      },
+      {
+       "id": "home-away-encoding",
+       "title": "Home/Away Encoding"
+      },
+      {
+       "id": "elo-update",
+       "title": "Simple Elo Update"
+      }
+     ]
     },
     {
      "title": "Metrics",
-     "file": null
+     "file": "w7-l5.json",
+     "exercises": [
+      {
+       "id": "accuracy",
+       "title": "Accuracy"
+      },
+      {
+       "id": "precision-recall",
+       "title": "Precision and Recall"
+      },
+      {
+       "id": "confusion-matrix",
+       "title": "Confusion Matrix"
+      },
+      {
+       "id": "log-loss",
+       "title": "Log Loss"
+      }
+     ]
     },
     {
      "title": "Cross-validation and leakage",
-     "file": null
+     "file": "w7-l6.json",
+     "exercises": [
+      {
+       "id": "time-series-split",
+       "title": "TimeSeriesSplit"
+      },
+      {
+       "id": "detect-leakage",
+       "title": "Detect Leakage"
+      },
+      {
+       "id": "build-pipeline",
+       "title": "Build a Pipeline"
+      }
+     ]
     }
    ]
   },
@@ -544,27 +816,115 @@
    "lessons": [
     {
      "title": "Project structure and venv",
-     "file": null
+     "file": "w8-l1.json",
+     "exercises": [
+      {
+       "id": "parse-requirements",
+       "title": "Parse requirements.txt"
+      },
+      {
+       "id": "source-files",
+       "title": "Find Source Files"
+      },
+      {
+       "id": "module-name",
+       "title": "Module Names"
+      }
+     ]
     },
     {
      "title": "Git and GitHub, README",
-     "file": null
+     "file": "w8-l2.json",
+     "exercises": [
+      {
+       "id": "parse-git-status",
+       "title": "Parse git status"
+      },
+      {
+       "id": "good-commit-message",
+       "title": "Good Commit Message"
+      },
+      {
+       "id": "gitignore-match",
+       "title": "Gitignore Match"
+      }
+     ]
     },
     {
      "title": "Third-party libraries and docs",
-     "file": null
+     "file": "w8-l3.json",
+     "exercises": [
+      {
+       "id": "required-params",
+       "title": "Read a Function Signature"
+      },
+      {
+       "id": "fix-misused-api",
+       "title": "Fix a Misused API Call"
+      },
+      {
+       "id": "retry-after",
+       "title": "Respect Rate Limits"
+      }
+     ]
     },
     {
      "title": "Messy real-world data",
-     "file": null
+     "file": "w8-l4.json",
+     "exercises": [
+      {
+       "id": "clean-column-names",
+       "title": "Clean Column Names"
+      },
+      {
+       "id": "handle-missing-fields",
+       "title": "Handle Missing Fields"
+      },
+      {
+       "id": "validate-series",
+       "title": "Validate a Price Series"
+      }
+     ]
     },
     {
      "title": "Testing and config",
-     "file": null
+     "file": "w8-l5.json",
+     "exercises": [
+      {
+       "id": "mini-test-runner",
+       "title": "Mini Test Runner"
+      },
+      {
+       "id": "config-loader",
+       "title": "Config Loader"
+      },
+      {
+       "id": "format-log",
+       "title": "Format a Log Line"
+      }
+     ]
     },
     {
      "title": "Final review",
-     "file": null
+     "file": "w8-l6.json",
+     "exercises": [
+      {
+       "id": "group-anagrams",
+       "title": "Group Anagrams"
+      },
+      {
+       "id": "top-k-frequent",
+       "title": "Top K Frequent"
+      },
+      {
+       "id": "max-subarray",
+       "title": "Maximum Subarray"
+      },
+      {
+       "id": "merge-intervals",
+       "title": "Merge Intervals"
+      }
+     ]
     }
    ]
   }

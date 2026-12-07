@@ -1,0 +1,248 @@
+{
+ "title": "DataFrames",
+ "week": 5,
+ "lesson": 3,
+ "content": "## pandas in one minute\n\nA **DataFrame** is a table: columns have names, rows have an index. A **Series** is one column.\n\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"date\": [\"2024-01-01\", \"2024-01-02\"],\n    \"close\": [100, 105],\n    \"volume\": [900, 1200],\n})\n\ndf[\"close\"]              # a Series\ndf[[\"date\", \"close\"]]    # a DataFrame with two columns\ndf.loc[0]                # first row\ndf[\"close\"].mean()\n```\n\n## Making new columns\n\n```python\ndf[\"range\"] = df[\"high\"] - df[\"low\"]       # column math, no loop\n```\n\n## Sorting and picking\n\n```python\ndf.sort_values(\"volume\", ascending=False)\ndf.nlargest(3, \"volume\")\ndf.head(2); df.tail(2)\n```\n\n## In these exercises\n\nData comes as a dict of lists. Build the DataFrame first: `df = pd.DataFrame(data)`. If you return a DataFrame, it is compared column by column. Return `.tolist()` for a Series.",
+ "exercises": [
+  {
+   "id": "select-columns",
+   "title": "Select Columns",
+   "fn": "select_columns",
+   "prompt": "Given `data` (dict of column name to list) and a list of column names `cols`, return a DataFrame with only those columns in that order.",
+   "starter": "import pandas as pd\n\n\ndef select_columns(data, cols):\n    pass\n",
+   "hint": "`pd.DataFrame(data)[cols]`.",
+   "solution": "import pandas as pd\n\n\ndef select_columns(data, cols):\n    return pd.DataFrame(data)[cols]\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      {
+       "a": [
+        1,
+        2
+       ],
+       "b": [
+        3,
+        4
+       ],
+       "c": [
+        5,
+        6
+       ]
+      },
+      [
+       "c",
+       "a"
+      ]
+     ],
+     "expected": {
+      "c": [
+       5,
+       6
+      ],
+      "a": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "args": [
+      {
+       "x": [
+        1
+       ]
+      },
+      [
+       "x"
+      ]
+     ],
+     "expected": {
+      "x": [
+       1
+      ]
+     }
+    },
+    {
+     "args": [
+      {
+       "p": [
+        1.5,
+        2.5
+       ],
+       "q": [
+        "u",
+        "v"
+       ]
+      },
+      [
+       "q"
+      ]
+     ],
+     "expected": {
+      "q": [
+       "u",
+       "v"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "top-volume-days",
+   "title": "Top Volume Days",
+   "fn": "top_volume_days",
+   "prompt": "`data` has columns `date` and `volume`. Return the list of the `n` dates with the highest volume, highest first.",
+   "starter": "import pandas as pd\n\n\ndef top_volume_days(data, n):\n    pass\n",
+   "hint": "`df.nlargest(n, \"volume\")[\"date\"].tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef top_volume_days(data, n):\n    df = pd.DataFrame(data)\n    return df.nlargest(n, \"volume\")[\"date\"].tolist()\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      {
+       "date": [
+        "d1",
+        "d2",
+        "d3"
+       ],
+       "volume": [
+        10,
+        30,
+        20
+       ]
+      },
+      2
+     ],
+     "expected": [
+      "d2",
+      "d3"
+     ]
+    },
+    {
+     "args": [
+      {
+       "date": [
+        "a",
+        "b"
+       ],
+       "volume": [
+        5,
+        6
+       ]
+      },
+      1
+     ],
+     "expected": [
+      "b"
+     ]
+    },
+    {
+     "args": [
+      {
+       "date": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "volume": [
+        1,
+        4,
+        3,
+        2
+       ]
+      },
+      3
+     ],
+     "expected": [
+      "b",
+      "c",
+      "d"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "add-range-column",
+   "title": "Add Range Column",
+   "fn": "daily_range",
+   "prompt": "`data` has columns `high` and `low`. Return the list of daily ranges `high - low`, rounded to 2 decimals (make a new column, then convert).",
+   "starter": "import pandas as pd\n\n\ndef daily_range(data):\n    pass\n",
+   "hint": "`df[\"range\"] = df[\"high\"] - df[\"low\"]` then `df[\"range\"].round(2).tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef daily_range(data):\n    df = pd.DataFrame(data)\n    df[\"range\"] = df[\"high\"] - df[\"low\"]\n    return df[\"range\"].round(2).tolist()\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      {
+       "high": [
+        10,
+        12.5
+       ],
+       "low": [
+        8,
+        10
+       ]
+      }
+     ],
+     "expected": [
+      2.0,
+      2.5
+     ]
+    },
+    {
+     "args": [
+      {
+       "high": [
+        1.234
+       ],
+       "low": [
+        1.111
+       ]
+      }
+     ],
+     "expected": [
+      0.12
+     ]
+    },
+    {
+     "args": [
+      {
+       "high": [],
+       "low": []
+      }
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      {
+       "high": [
+        5,
+        5,
+        5
+       ],
+       "low": [
+        1,
+        2,
+        3
+       ]
+      }
+     ],
+     "expected": [
+      4,
+      3,
+      2
+     ]
+    }
+   ]
+  }
+ ]
+}

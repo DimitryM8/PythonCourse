@@ -1,0 +1,341 @@
+{
+ "title": "Indexing and broadcasting",
+ "week": 5,
+ "lesson": 2,
+ "content": "## Boolean masks\n\nComparing an array gives an array of True/False. Use it to pick elements:\n\n```python\na = np.array([3, -1, 4, -5])\na > 0            # array([ True, False,  True, False])\na[a > 0]         # array([3, 4])\n```\n\n## Statistics\n\n```python\na.mean(); a.std(); a.var(); a.min(); a.max()\nnp.corrcoef(x, y)[0, 1]       # correlation between two series\n```\n\n## 2D arrays and axes\n\n```python\nm = np.array([[1, 2], [3, 4], [5, 6]])\nm.mean(axis=0)     # mean of each column: [3., 4.]\nm.mean(axis=1)     # mean of each row\n```\n\n## Broadcasting\n\nNumpy stretches smaller arrays to match bigger ones:\n\n```python\nm - m.mean(axis=0)       # subtract each column's mean from that column\n```\n\nThis pattern is called **centering**, and it shows up in machine learning.\n\n## Windows\n\n`np.lib.stride_tricks.sliding_window_view(a, k)` gives every window of length `k` as a row. Then `.mean(axis=1)` or `.std(axis=1)` computes a rolling statistic.",
+ "exercises": [
+  {
+   "id": "boolean-mask-filter",
+   "title": "Boolean Mask Filter",
+   "fn": "above_threshold",
+   "prompt": "Return a numpy array with only the values strictly greater than `threshold`.",
+   "starter": "import numpy as np\n\n\ndef above_threshold(values, threshold):\n    pass\n",
+   "hint": "`a[a > threshold]`.",
+   "solution": "import numpy as np\n\n\ndef above_threshold(values, threshold):\n    a = np.array(values)\n    return a[a > threshold]\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       5,
+       3,
+       8
+      ],
+      4
+     ],
+     "expected": [
+      5,
+      8
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      10
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [],
+      0
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       -1,
+       -2,
+       3
+      ],
+      -2
+     ],
+     "expected": [
+      -1,
+      3
+     ]
+    },
+    {
+     "args": [
+      [
+       0.5,
+       0.1
+      ],
+      0.2
+     ],
+     "expected": [
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rolling-std-np",
+   "title": "Rolling Std",
+   "fn": "rolling_std",
+   "prompt": "Return the standard deviation of every window of length `k` (use `np.std`, population formula) as an array rounded to 4 decimals. `k` is never larger than the number of values.",
+   "starter": "import numpy as np\n\n\ndef rolling_std(values, k):\n    pass\n",
+   "hint": "`sliding_window_view(a, k).std(axis=1)`.",
+   "solution": "import numpy as np\n\n\ndef rolling_std(values, k):\n    a = np.array(values, dtype=float)\n    w = np.lib.stride_tricks.sliding_window_view(a, k)\n    return np.round(w.std(axis=1), 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "args": [
+      [
+       5,
+       5,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       3,
+       2,
+       8,
+       4
+      ],
+      3
+     ],
+     "expected": [
+      0.8165,
+      2.6247,
+      2.4944
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       0
+      ],
+      1
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       2,
+       4,
+       4,
+       4,
+       5,
+       5,
+       7,
+       9
+      ],
+      8
+     ],
+     "expected": [
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "correlation",
+   "title": "Correlation",
+   "fn": "correlation",
+   "prompt": "Return the Pearson correlation of `x` and `y` as a float rounded to 4 decimals (`np.corrcoef`).",
+   "starter": "import numpy as np\n\n\ndef correlation(x, y):\n    pass\n",
+   "hint": "`np.corrcoef(x, y)` returns a 2 by 2 matrix. The value you want is at `[0, 1]`.",
+   "solution": "import numpy as np\n\n\ndef correlation(x, y):\n    return round(float(np.corrcoef(x, y)[0, 1]), 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       4,
+       6
+      ]
+     ],
+     "expected": 1.0
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       3,
+       2,
+       1
+      ]
+     ],
+     "expected": -1.0
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       1,
+       3,
+       2,
+       5
+      ]
+     ],
+     "expected": 0.8315
+    },
+    {
+     "args": [
+      [
+       5,
+       1,
+       4
+      ],
+      [
+       2,
+       2.5,
+       2.2
+      ]
+     ],
+     "expected": -0.9862
+    }
+   ]
+  },
+  {
+   "id": "center-columns",
+   "title": "Center Columns",
+   "fn": "center_columns",
+   "prompt": "Given a 2D list `matrix`, subtract each column's mean from that column and return the result rounded to 4 decimals. Use broadcasting.",
+   "starter": "import numpy as np\n\n\ndef center_columns(matrix):\n    pass\n",
+   "hint": "`m - m.mean(axis=0)`.",
+   "solution": "import numpy as np\n\n\ndef center_columns(matrix):\n    m = np.array(matrix, dtype=float)\n    return np.round(m - m.mean(axis=0), 4)\n",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        5,
+        6
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       -2.0,
+       -2.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       2.0,
+       2.0
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       [
+        2,
+        10
+       ],
+       [
+        4,
+        20
+       ]
+      ]
+     ],
+     "expected": [
+      [
+       -1.0,
+       -5.0
+      ],
+      [
+       1.0,
+       5.0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

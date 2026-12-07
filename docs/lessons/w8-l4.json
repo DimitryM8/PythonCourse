@@ -1,0 +1,225 @@
+{
+ "title": "Messy real-world data",
+ "week": 8,
+ "lesson": 4,
+ "content": "## Data is never clean\n\nExpect inconsistent column names, missing fields, strings where numbers should be, duplicate rows and surprising units. Cleaning is a big share of real work, and showing careful cleaning in your repo is a good signal.\n\n## Habits\n\n- Look at the data first: `df.head()`, `df.info()`, `df.describe()`, `df.isna().sum()`.\n- Normalize column names once: lowercase, no spaces.\n- Decide on a policy for missing values (drop, forward fill, a default) and write it down in the README.\n- Add simple checks: no duplicate dates, prices above 0, timestamps increasing.\n\n```python\nassert df[\"date\"].is_monotonic_increasing\nassert (df[\"close\"] > 0).all()\n```\n\n## Defensive access\n\n```python\nrow.get(\"volume\", 0)          # default when a key is missing\nvalue = float(text) if text else None\n```\n\nWrite code that expects problems, and fails with a clear message when something is truly wrong.",
+ "exercises": [
+  {
+   "id": "clean-column-names",
+   "title": "Clean Column Names",
+   "fn": "clean_columns",
+   "prompt": "Normalize a list of column names: strip spaces, lowercase, replace inner spaces and dashes with underscores. Example: `\" Close Price \"` becomes `\"close_price\"`.",
+   "starter": "def clean_columns(names):\n    pass\n",
+   "hint": "Chain `.strip().lower().replace(\" \", \"_\").replace(\"-\", \"_\")`.",
+   "solution": "def clean_columns(names):\n    return [n.strip().lower().replace(\" \", \"_\").replace(\"-\", \"_\") for n in names]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       " Close Price ",
+       "Volume",
+       "Open-Time"
+      ]
+     ],
+     "expected": [
+      "close_price",
+      "volume",
+      "open_time"
+     ]
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       "A B C"
+      ]
+     ],
+     "expected": [
+      "a_b_c"
+     ]
+    },
+    {
+     "args": [
+      [
+       "already_ok"
+      ]
+     ],
+     "expected": [
+      "already_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "handle-missing-fields",
+   "title": "Handle Missing Fields",
+   "fn": "fill_defaults",
+   "prompt": "`rows` is a list of dicts that may lack some keys. Return a new list of dicts where every row has all keys in `defaults` (a dict of key to default value); existing values, including falsy ones like `0`, are kept. Extra keys in a row are kept too.",
+   "starter": "def fill_defaults(rows, defaults):\n    pass\n",
+   "hint": "`{**defaults, **row}` puts the row's values over the defaults.",
+   "solution": "def fill_defaults(rows, defaults):\n    return [{**defaults, **row} for row in rows]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       {
+        "a": 1
+       },
+       {
+        "b": 2
+       },
+       {
+        "a": 0,
+        "b": 0
+       }
+      ],
+      {
+       "a": 9,
+       "b": 8
+      }
+     ],
+     "expected": [
+      {
+       "a": 1,
+       "b": 8
+      },
+      {
+       "a": 9,
+       "b": 2
+      },
+      {
+       "a": 0,
+       "b": 0
+      }
+     ]
+    },
+    {
+     "args": [
+      [],
+      {
+       "a": 1
+      }
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       {
+        "x": 1
+       }
+      ],
+      {
+       "a": 0
+      }
+     ],
+     "expected": [
+      {
+       "a": 0,
+       "x": 1
+      }
+     ]
+    },
+    {
+     "args": [
+      [
+       {
+        "a": null
+       }
+      ],
+      {
+       "a": 5
+      }
+     ],
+     "expected": [
+      {
+       "a": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "validate-series",
+   "title": "Validate a Price Series",
+   "fn": "validate_prices",
+   "prompt": "Return a list of problem strings found in `prices`, checked in this order, each at most once: `\"empty\"` if there are no prices; `\"non_positive\"` if any price is `<= 0`; `\"jump\"` if any day-over-day change is more than 50% in absolute value. For a clean series return `[]`. If the series is empty return only `[\"empty\"]`.",
+   "starter": "def validate_prices(prices):\n    pass\n",
+   "hint": "Return early when empty. Use `abs(b / a - 1) > 0.5` for the jump check, and only compare when `a > 0`.",
+   "solution": "def validate_prices(prices):\n    if not prices:\n        return [\"empty\"]\n    problems = []\n    if any(p <= 0 for p in prices):\n        problems.append(\"non_positive\")\n    if any(a > 0 and abs(b / a - 1) > 0.5 for a, b in zip(prices, prices[1:])):\n        problems.append(\"jump\")\n    return problems\n",
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       101,
+       102
+      ]
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": [
+      "empty"
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       0,
+       50
+      ]
+     ],
+     "expected": [
+      "non_positive",
+      "jump"
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       200
+      ]
+     ],
+     "expected": [
+      "jump"
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       -1
+      ]
+     ],
+     "expected": [
+      "non_positive",
+      "jump"
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       160,
+       100
+      ]
+     ],
+     "expected": [
+      "jump"
+     ]
+    }
+   ]
+  }
+ ]
+}

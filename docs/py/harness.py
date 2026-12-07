@@ -71,7 +71,7 @@ def _images():
     import base64
     plt = sys.modules["matplotlib.pyplot"]
     imgs = []
-    for num in plt.get_fignums():
+    for num in plt.get_fignums()[:2]:
         buf = io.BytesIO()
         plt.figure(num).savefig(buf, format="png", dpi=80)
         imgs.append(base64.b64encode(buf.getvalue()).decode())
@@ -81,6 +81,8 @@ def _images():
 
 def run(code, fn_name, tests, visible=2, mode="func", post=None):
     """Run user code. With fn_name=None just execute it (free run)."""
+    if isinstance(tests, str):
+        tests = json.loads(tests)  # JSON null must become None (toPy would give a JS null proxy)
     out = io.StringIO()
     ns = {"__name__": "__main__"}
     try:

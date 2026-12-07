@@ -1,0 +1,314 @@
+{
+ "title": "rolling, shift, pct_change",
+ "week": 5,
+ "lesson": 6,
+ "content": "## The three workhorses of financial data\n\n```python\ns = pd.Series([100, 102, 101, 105], dtype=float)\n\ns.pct_change()            # daily returns: NaN, 0.02, -0.0098, ...\ns.shift(1)                # yesterday's value (NaN first)\ns.rolling(3).mean()       # 3-day moving average (NaN until 3 values exist)\ns.rolling(3).std()        # rolling volatility\n```\n\n- `pct_change()` = `s / s.shift(1) - 1`.\n- `rolling(k)` needs `k` values, so the first `k-1` results are NaN.\n- `shift(n)` pushes data forward in time. **`shift(1)` is how you avoid lookahead**: at day t, you may only use information from day t-1 or earlier when deciding.\n\n## Rounding\n\n`.round(4)` on a Series rounds every value. NaN stays NaN (returned as `None` here).\n\n## Putting it together\n\n```python\ndf[\"ret\"] = df[\"close\"].pct_change()\ndf[\"sma20\"] = df[\"close\"].rolling(20).mean()\ndf[\"vol20\"] = df[\"ret\"].rolling(20).std()\n```\n\nThese columns are the inputs to indicators, signals and machine learning features.",
+ "exercises": [
+  {
+   "id": "sma-column",
+   "title": "SMA Column",
+   "fn": "sma_column",
+   "prompt": "Return the simple moving average of window `k` over `closes` as a list rounded to 4 decimals. The first `k-1` values are missing (`None`).",
+   "starter": "import pandas as pd\n\n\ndef sma_column(closes, k):\n    pass\n",
+   "hint": "`pd.Series(closes).rolling(k).mean().round(4).tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef sma_column(closes, k):\n    return pd.Series(closes, dtype=float).rolling(k).mean().round(4).tolist()\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      null,
+      null,
+      2.0,
+      3.0,
+      4.0
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       20
+      ],
+      1
+     ],
+     "expected": [
+      10.0,
+      20.0
+     ]
+    },
+    {
+     "args": [
+      [
+       5,
+       5,
+       5,
+       5
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      5.0,
+      5.0,
+      5.0
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       102,
+       101,
+       105,
+       107
+      ],
+      4
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      102.0,
+      103.75
+     ]
+    }
+   ]
+  },
+  {
+   "id": "daily-return-column",
+   "title": "Daily Return Column",
+   "fn": "daily_returns",
+   "prompt": "Return the daily returns of `closes` as a list rounded to 4 decimals. The first value is missing (`None`).",
+   "starter": "import pandas as pd\n\n\ndef daily_returns(closes):\n    pass\n",
+   "hint": "`pct_change()` then `round(4)` then `tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef daily_returns(closes):\n    return pd.Series(closes, dtype=float).pct_change().round(4).tolist()\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       110,
+       99
+      ]
+     ],
+     "expected": [
+      null,
+      0.1,
+      -0.1
+     ]
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": [
+      null
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       4
+      ]
+     ],
+     "expected": [
+      null,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "args": [
+      [
+       50,
+       50,
+       25
+      ]
+     ],
+     "expected": [
+      null,
+      0.0,
+      -0.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rolling-volatility",
+   "title": "Rolling Volatility",
+   "fn": "rolling_volatility",
+   "prompt": "Compute daily returns of `closes`, then the rolling standard deviation of window `k` (pandas default, sample std). Return a list rounded to 4 decimals, with missing values as `None`.",
+   "starter": "import pandas as pd\n\n\ndef rolling_volatility(closes, k):\n    pass\n",
+   "hint": "`s.pct_change().rolling(k).std().round(4).tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef rolling_volatility(closes, k):\n    return pd.Series(closes, dtype=float).pct_change().rolling(k).std().round(4).tolist()\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       102,
+       101,
+       105,
+       107,
+       110
+      ],
+      3
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      0.0249,
+      0.0248,
+      0.0103
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       11,
+       12
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      null,
+      0.0064
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       1,
+       1,
+       1
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      null,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       100,
+       90,
+       95,
+       100,
+       80
+      ],
+      3
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      0.089,
+      0.1467
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lagged-signal",
+   "title": "Lagged Signal",
+   "fn": "lag_signal",
+   "prompt": "Return the list `values` shifted forward by `n` positions (value at position `t` becomes the one from `t - n`). The first `n` entries are missing (`None`). This is `Series.shift(n)`.",
+   "starter": "import pandas as pd\n\n\ndef lag_signal(values, n):\n    pass\n",
+   "hint": "`pd.Series(values, dtype=float).shift(n).tolist()`.",
+   "solution": "import pandas as pd\n\n\ndef lag_signal(values, n):\n    return pd.Series(values, dtype=float).shift(n).tolist()\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      1
+     ],
+     "expected": [
+      null,
+      1.0,
+      2.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": [
+      null,
+      null,
+      1.0,
+      2.0
+     ]
+    },
+    {
+     "args": [
+      [
+       5
+      ],
+      1
+     ],
+     "expected": [
+      null
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       0,
+       1
+      ],
+      0
+     ],
+     "expected": [
+      1.0,
+      0.0,
+      1.0
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,322 @@
+{
+ "title": "Backtester class",
+ "week": 6,
+ "lesson": 5,
+ "content": "## An event-driven backtester\n\nInstead of vectorized math, a backtester can step through prices one at a time, like a live system would. That makes it easier to add fees, limits and rules.\n\n```python\nclass Backtester:\n    def __init__(self, cash, fee_rate):\n        self.cash = cash\n        self.qty = 0\n        self.fee_rate = fee_rate\n\n    def step(self, price, signal):\n        ...   # buy, sell or hold; return account equity\n```\n\n## Fees and slippage\n\nEvery trade costs money:\n\n- **Fee**: a percentage of the traded amount, e.g. `0.001` is 0.1%.\n- **Slippage**: you get a slightly worse price than you saw.\n\nIgnoring costs is how a strategy that trades often looks profitable on paper and loses in reality.\n\n## Equity\n\nAccount equity is `cash + qty * price`. Track it after every step so you can compute drawdown and Sharpe later.",
+ "exercises": [
+  {
+   "id": "execute-order",
+   "title": "Execute Order",
+   "fn": "Broker",
+   "prompt": "Class exercise: write `Broker(cash, fee_rate)` with `buy(price)` that spends ALL cash on the asset (fee is `fee_rate` of the cash spent, taken from it before buying: `qty = cash * (1 - fee_rate) / price`), setting cash to 0, and `sell(price)` that sells all units (proceeds `qty * price * (1 - fee_rate)`) back into cash, setting qty to 0. Both do nothing if there is nothing to do. Add `equity(price)` returning `cash + qty * price`, rounded to 4 decimals. Attributes `cash` and `qty`.",
+   "starter": "class Broker:\n    def __init__(self, cash, fee_rate):\n        pass\n",
+   "hint": "`buy` only acts if `self.cash > 0`; `sell` only if `self.qty > 0`.",
+   "solution": "class Broker:\n    def __init__(self, cash, fee_rate):\n        self.cash = cash\n        self.qty = 0.0\n        self.fee_rate = fee_rate\n\n    def buy(self, price):\n        if self.cash > 0:\n            self.qty = self.cash * (1 - self.fee_rate) / price\n            self.cash = 0.0\n\n    def sell(self, price):\n        if self.qty > 0:\n            self.cash = self.qty * price * (1 - self.fee_rate)\n            self.qty = 0.0\n\n    def equity(self, price):\n        return round(self.cash + self.qty * price, 4)\n",
+   "mode": "class",
+   "tests": [
+    {
+     "args": [
+      [
+       1000,
+       0.001
+      ],
+      [
+       [
+        "buy",
+        [
+         100
+        ]
+       ],
+       [
+        ".qty",
+        []
+       ],
+       [
+        ".cash",
+        []
+       ],
+       [
+        "equity",
+        [
+         100
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      9.99,
+      0.0,
+      999.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1000,
+       0
+      ],
+      [
+       [
+        "buy",
+        [
+         50
+        ]
+       ],
+       [
+        "sell",
+        [
+         60
+        ]
+       ],
+       [
+        ".cash",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      1200.0
+     ]
+    },
+    {
+     "args": [
+      [
+       500,
+       0.01
+      ],
+      [
+       [
+        "sell",
+        [
+         10
+        ]
+       ],
+       [
+        "equity",
+        [
+         10
+        ]
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      500.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1000,
+       0.01
+      ],
+      [
+       [
+        "buy",
+        [
+         10
+        ]
+       ],
+       [
+        "buy",
+        [
+         20
+        ]
+       ],
+       [
+        "sell",
+        [
+         12
+        ]
+       ],
+       [
+        "sell",
+        [
+         15
+        ]
+       ],
+       [
+        ".cash",
+        []
+       ]
+      ]
+     ],
+     "expected": [
+      null,
+      null,
+      null,
+      null,
+      1176.12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "backtest-loop",
+   "title": "Backtest Loop",
+   "fn": "run_backtest",
+   "prompt": "Write `run_backtest(prices, signals, cash, fee_rate)`. Step through the days. On each day `i`, act on `signals[i - 1]` (yesterday's signal, no lookahead; no action on day 0): if it is `1` and you hold nothing, buy with all cash at `prices[i]`; if it is `0` and you hold units, sell all at `prices[i]`. Use the same fee rule as the Broker (fee taken on every buy and sell). Return the final equity (`cash + qty * last price`) rounded to 4 decimals.",
+   "starter": "def run_backtest(prices, signals, cash, fee_rate):\n    pass\n",
+   "hint": "Keep `cash` and `qty` variables. Loop `for i in range(1, len(prices))` and read `signals[i - 1]`.",
+   "solution": "def run_backtest(prices, signals, cash, fee_rate):\n    qty = 0.0\n    for i in range(1, len(prices)):\n        sig, price = signals[i - 1], prices[i]\n        if sig == 1 and qty == 0 and cash > 0:\n            qty = cash * (1 - fee_rate) / price\n            cash = 0.0\n        elif sig == 0 and qty > 0:\n            cash = qty * price * (1 - fee_rate)\n            qty = 0.0\n    return round(cash + qty * prices[-1], 4)\n",
+   "tests": [
+    {
+     "args": [
+      [
+       100,
+       110,
+       121,
+       100
+      ],
+      [
+       1,
+       1,
+       0,
+       0
+      ],
+      1000,
+      0
+     ],
+     "expected": 909.0909
+    },
+    {
+     "args": [
+      [
+       100,
+       110,
+       121,
+       100
+      ],
+      [
+       1,
+       1,
+       0,
+       0
+      ],
+      1000,
+      0.01
+     ],
+     "expected": 891.0
+    },
+    {
+     "args": [
+      [
+       10,
+       12
+      ],
+      [
+       0,
+       0
+      ],
+      500,
+      0.01
+     ],
+     "expected": 500.0
+    },
+    {
+     "args": [
+      [
+       10,
+       20,
+       10,
+       20,
+       10
+      ],
+      [
+       1,
+       0,
+       1,
+       0,
+       1
+      ],
+      100,
+      0.001
+     ],
+     "expected": 24.9001
+    },
+    {
+     "args": [
+      [
+       100
+      ],
+      [
+       1
+      ],
+      100,
+      0.01
+     ],
+     "expected": 100.0
+    }
+   ]
+  },
+  {
+   "id": "apply-fees",
+   "title": "Apply Fees",
+   "fn": "trade_costs",
+   "prompt": "Given a list of `[price, qty]` trades and a `fee_rate`, return the total fees paid: the sum of `price * qty * fee_rate`, rounded to 4 decimals. Then also add a flat `slippage` fraction: each trade's price is worsened by `slippage` for cost purposes, so the cost per trade is `price * (1 + slippage) * qty * fee_rate`. Return the total.",
+   "starter": "def trade_costs(trades, fee_rate, slippage):\n    pass\n",
+   "hint": "Sum over trades: `price * (1 + slippage) * qty * fee_rate`.",
+   "solution": "def trade_costs(trades, fee_rate, slippage):\n    total = sum(p * (1 + slippage) * q * fee_rate for p, q in trades)\n    return round(total, 4)\n",
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        100,
+        2
+       ],
+       [
+        50,
+        1
+       ]
+      ],
+      0.001,
+      0
+     ],
+     "expected": 0.25
+    },
+    {
+     "args": [
+      [],
+      0.01,
+      0.01
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [
+       [
+        10,
+        10
+       ]
+      ],
+      0.01,
+      0.05
+     ],
+     "expected": 1.05
+    },
+    {
+     "args": [
+      [
+       [
+        65000,
+        0.1
+       ],
+       [
+        64000,
+        0.1
+       ]
+      ],
+      0.001,
+      0.0005
+     ],
+     "expected": 12.9065
+    }
+   ]
+  }
+ ]
+}

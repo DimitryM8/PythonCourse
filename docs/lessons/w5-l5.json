@@ -1,0 +1,374 @@
+{
+ "title": "groupby, merge, resample",
+ "week": 5,
+ "lesson": 5,
+ "content": "## groupby\n\nSplit rows into groups, compute something for each:\n\n```python\ndf.groupby(\"symbol\")[\"price\"].mean()\ndf.groupby(\"symbol\").agg(total=(\"qty\", \"sum\"), avg=(\"price\", \"mean\"))\n```\n\n## merge (like a SQL join)\n\n```python\npd.merge(left, right, on=\"symbol\", how=\"left\")\n```\n\n`how=\"left\"` keeps every row from `left`; unmatched rows get NaN.\n\n## Time series and resample\n\nUse dates as the index, then resample to a new frequency:\n\n```python\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\ndf = df.set_index(\"date\")\ndf[\"close\"].resample(\"ME\").last()     # last close of each month\ndf.resample(\"W\").agg({\"open\": \"first\", \"high\": \"max\", \"low\": \"min\", \"close\": \"last\"})\n```\n\nFrequencies: `\"D\"` day, `\"W\"` week (ending Sunday), `\"ME\"` month end.\n\nThis is how you turn daily candles into weekly ones, or tick data into minute candles.",
+ "exercises": [
+  {
+   "id": "groupby-mean",
+   "title": "Group Mean",
+   "fn": "mean_by_symbol",
+   "prompt": "`data` has columns `symbol` and `price`. Return a dict of symbol to its mean price, rounded to 4 decimals, with keys sorted alphabetically.",
+   "starter": "import pandas as pd\n\n\ndef mean_by_symbol(data):\n    pass\n",
+   "hint": "`df.groupby(\"symbol\")[\"price\"].mean().round(4).to_dict()`.",
+   "solution": "import pandas as pd\n\n\ndef mean_by_symbol(data):\n    df = pd.DataFrame(data)\n    means = df.groupby(\"symbol\")[\"price\"].mean().round(4)\n    return {k: float(v) for k, v in sorted(means.items())}\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      {
+       "symbol": [
+        "B",
+        "A",
+        "B",
+        "A"
+       ],
+       "price": [
+        10,
+        20,
+        30,
+        40
+       ]
+      }
+     ],
+     "expected": {
+      "A": 30.0,
+      "B": 20.0
+     }
+    },
+    {
+     "args": [
+      {
+       "symbol": [
+        "X"
+       ],
+       "price": [
+        1.5
+       ]
+      }
+     ],
+     "expected": {
+      "X": 1.5
+     }
+    },
+    {
+     "args": [
+      {
+       "symbol": [
+        "a",
+        "b",
+        "c"
+       ],
+       "price": [
+        1,
+        2,
+        3
+       ]
+      }
+     ],
+     "expected": {
+      "a": 1.0,
+      "b": 2.0,
+      "c": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "merge-two-frames",
+   "title": "Merge Two Frames",
+   "fn": "merge_frames",
+   "prompt": "`left` has `symbol` and `qty`; `right` has `symbol` and `price`. Return a DataFrame with a left merge on `symbol` (all rows of `left`, with the matching `price`, or missing).",
+   "starter": "import pandas as pd\n\n\ndef merge_frames(left, right):\n    pass\n",
+   "hint": "`pd.merge(pd.DataFrame(left), pd.DataFrame(right), on=\"symbol\", how=\"left\")`.",
+   "solution": "import pandas as pd\n\n\ndef merge_frames(left, right):\n    return pd.merge(pd.DataFrame(left), pd.DataFrame(right), on=\"symbol\", how=\"left\")\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      {
+       "symbol": [
+        "BTC",
+        "ETH"
+       ],
+       "qty": [
+        1,
+        2
+       ]
+      },
+      {
+       "symbol": [
+        "ETH",
+        "BTC"
+       ],
+       "price": [
+        3200,
+        65000
+       ]
+      }
+     ],
+     "expected": {
+      "symbol": [
+       "BTC",
+       "ETH"
+      ],
+      "qty": [
+       1,
+       2
+      ],
+      "price": [
+       65000,
+       3200
+      ]
+     }
+    },
+    {
+     "args": [
+      {
+       "symbol": [
+        "A",
+        "B"
+       ],
+       "qty": [
+        1,
+        1
+       ]
+      },
+      {
+       "symbol": [
+        "A"
+       ],
+       "price": [
+        5
+       ]
+      }
+     ],
+     "expected": {
+      "symbol": [
+       "A",
+       "B"
+      ],
+      "qty": [
+       1,
+       1
+      ],
+      "price": [
+       5.0,
+       null
+      ]
+     }
+    },
+    {
+     "args": [
+      {
+       "symbol": [
+        "Z"
+       ],
+       "qty": [
+        9
+       ]
+      },
+      {
+       "symbol": [
+        "Y"
+       ],
+       "price": [
+        1
+       ]
+      }
+     ],
+     "expected": {
+      "symbol": [
+       "Z"
+      ],
+      "qty": [
+       9
+      ],
+      "price": [
+       null
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "monthly-returns",
+   "title": "Monthly Returns",
+   "fn": "monthly_returns",
+   "prompt": "`dates` (strings `YYYY-MM-DD`) and `closes` are parallel lists. Take the last close of each calendar month, then return a list of `[\"YYYY-MM\", return]` for each month except the first, where return is the month-over-month `pct_change` rounded to 4 decimals.",
+   "starter": "import pandas as pd\n\n\ndef monthly_returns(dates, closes):\n    pass\n",
+   "hint": "Build a Series with a `DatetimeIndex`, `.resample(\"ME\").last().pct_change().dropna()`, then format the index with `strftime(\"%Y-%m\")`.",
+   "solution": "import pandas as pd\n\n\ndef monthly_returns(dates, closes):\n    s = pd.Series(closes, index=pd.to_datetime(dates), dtype=float)\n    m = s.resample(\"ME\").last().pct_change().dropna().round(4)\n    return [[d.strftime(\"%Y-%m\"), float(v)] for d, v in m.items()]\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       "2024-01-15",
+       "2024-01-31",
+       "2024-02-29",
+       "2024-03-10"
+      ],
+      [
+       100,
+       110,
+       121,
+       100
+      ]
+     ],
+     "expected": [
+      [
+       "2024-02",
+       0.1
+      ],
+      [
+       "2024-03",
+       -0.1736
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       "2024-01-01",
+       "2024-01-02"
+      ],
+      [
+       5,
+       6
+      ]
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       "2024-01-31",
+       "2024-02-15",
+       "2024-02-29",
+       "2024-03-31"
+      ],
+      [
+       10,
+       11,
+       12,
+       6
+      ]
+     ],
+     "expected": [
+      [
+       "2024-02",
+       0.2
+      ],
+      [
+       "2024-03",
+       -0.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekly-ohlc",
+   "title": "Weekly OHLC",
+   "fn": "weekly_ohlc",
+   "prompt": "`data` has columns `date` (strings), `open`, `high`, `low`, `close` of daily candles. Resample to weeks (`\"W\"`) with open first, high max, low min, close last. Return a list of `[week_end_date_string, open, high, low, close]` rows (`YYYY-MM-DD`).",
+   "starter": "import pandas as pd\n\n\ndef weekly_ohlc(data):\n    pass\n",
+   "hint": "Set the date index with `pd.to_datetime`, then `.resample(\"W\").agg({...})`.",
+   "solution": "import pandas as pd\n\n\ndef weekly_ohlc(data):\n    df = pd.DataFrame(data)\n    df[\"date\"] = pd.to_datetime(df[\"date\"])\n    w = df.set_index(\"date\").resample(\"W\").agg({\"open\": \"first\", \"high\": \"max\", \"low\": \"min\", \"close\": \"last\"})\n    return [[d.strftime(\"%Y-%m-%d\"), float(r.open), float(r.high), float(r.low), float(r.close)] for d, r in w.iterrows()]\n",
+   "packages": [
+    "pandas"
+   ],
+   "tests": [
+    {
+     "args": [
+      {
+       "date": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-08"
+       ],
+       "open": [
+        10,
+        11,
+        12,
+        20
+       ],
+       "high": [
+        12,
+        13,
+        15,
+        25
+       ],
+       "low": [
+        9,
+        10,
+        11,
+        18
+       ],
+       "close": [
+        11,
+        12,
+        14,
+        22
+       ]
+      }
+     ],
+     "expected": [
+      [
+       "2024-01-07",
+       10.0,
+       15.0,
+       9.0,
+       14.0
+      ],
+      [
+       "2024-01-14",
+       20.0,
+       25.0,
+       18.0,
+       22.0
+      ]
+     ]
+    },
+    {
+     "args": [
+      {
+       "date": [
+        "2024-01-07"
+       ],
+       "open": [
+        1
+       ],
+       "high": [
+        2
+       ],
+       "low": [
+        0.5
+       ],
+       "close": [
+        1.5
+       ]
+      }
+     ],
+     "expected": [
+      [
+       "2024-01-07",
+       1.0,
+       2.0,
+       0.5,
+       1.5
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

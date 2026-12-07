@@ -1,0 +1,201 @@
+{
+ "title": "Third-party libraries and docs",
+ "week": 8,
+ "lesson": 3,
+ "content": "## Using a library you have never seen\n\nYour capstones use libraries like `ccxt` (crypto exchanges) and `nba_api` (NBA data). You will not know them in advance, and that is normal. The skill is **reading the docs**.\n\n## How to approach a new library\n\n1. Find the \"Quickstart\" or \"Examples\" page. Copy the smallest working example and run it.\n2. Read the function **signature**: required arguments, optional ones with defaults.\n3. Print what you get back (`print(type(x))`, `print(x[:2])`) before writing more code.\n4. Search the error message. Most errors are common.\n\n## Function signatures\n\n```python\ndef fetch_ohlcv(symbol, timeframe=\"1d\", since=None, limit=100):\n```\n\n`symbol` is required, the rest have defaults. When a doc says `limit=100`, you can call `fetch_ohlcv(\"BTC/USDT\")` and get 100 candles.\n\n## Check versions\n\nLibraries change. If an example from the internet fails, check that its version matches yours (`pip show pandas`). In the Week 5 pandas lessons you already saw that names like `\"ME\"` are new, older code uses `\"M\"`.\n\n## Rate limits and secrets\n\nRespect the API rate limits (use `time.sleep` between calls or the library's built-in limiter) and keep API keys in environment variables, never in code.",
+ "exercises": [
+  {
+   "id": "required-params",
+   "title": "Read a Function Signature",
+   "fn": "required_params",
+   "prompt": "Given the source code of a function as a string, return the list of parameter names that have no default value and are not `*args` or `**kwargs`. Use the `ast` module: parse the code, find the first function definition and inspect `node.args`.",
+   "starter": "import ast\n\n\ndef required_params(source):\n    pass\n",
+   "hint": "`fn = ast.parse(source).body[0]`; `fn.args.args` are the normal parameters and `fn.args.defaults` are the defaults for the **last** N of them.",
+   "solution": "import ast\n\n\ndef required_params(source):\n    fn = ast.parse(source).body[0]\n    args = fn.args.args\n    n_required = len(args) - len(fn.args.defaults)\n    return [a.arg for a in args[:n_required]]\n",
+   "tests": [
+    {
+     "args": [
+      "def f(a, b=2): pass"
+     ],
+     "expected": [
+      "a"
+     ]
+    },
+    {
+     "args": [
+      "def g(): pass"
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      "def h(x, y, z=1, w=None, *args, **kw): pass"
+     ],
+     "expected": [
+      "x",
+      "y"
+     ]
+    },
+    {
+     "args": [
+      "def fetch(symbol, timeframe='1d', limit=100):\n    return 1"
+     ],
+     "expected": [
+      "symbol"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fix-misused-api",
+   "title": "Fix a Misused API Call",
+   "fn": "top_closes",
+   "prompt": "This function should return the `n` largest values of the `close` column as a list, largest first, but it calls a pandas method that does not exist. Fix it using the pandas documentation approach: look for the right method (`nlargest` or `sort_values`).",
+   "starter": "import pandas as pd\n\n\ndef top_closes(data, n):\n    df = pd.DataFrame(data)\n    return df.top(n, \"close\")[\"close\"].tolist()\n",
+   "hint": "`df[\"close\"].nlargest(n)` returns the n biggest values. Or `sort_values(ascending=False).head(n)`.",
+   "solution": "import pandas as pd\n\n\ndef top_closes(data, n):\n    df = pd.DataFrame(data)\n    return df[\"close\"].nlargest(n).tolist()\n",
+   "packages": [
+    "pandas",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      {
+       "close": [
+        3,
+        1,
+        4,
+        1,
+        5
+       ]
+      },
+      2
+     ],
+     "expected": [
+      5,
+      4
+     ]
+    },
+    {
+     "args": [
+      {
+       "close": [
+        10
+       ]
+      },
+      1
+     ],
+     "expected": [
+      10
+     ]
+    },
+    {
+     "args": [
+      {
+       "close": [
+        1,
+        2,
+        3
+       ]
+      },
+      3
+     ],
+     "expected": [
+      3,
+      2,
+      1
+     ]
+    },
+    {
+     "args": [
+      {
+       "close": [
+        7,
+        7,
+        8
+       ]
+      },
+      2
+     ],
+     "expected": [
+      8,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "retry-after",
+   "title": "Respect Rate Limits",
+   "fn": "seconds_to_wait",
+   "prompt": "An API allows `limit` calls per `window` seconds. You have made calls at the times in the list `call_times` (seconds, sorted) and want to call again at time `now`. Return how many seconds you must wait (0 if you can call right now). You may call if fewer than `limit` calls happened in the last `window` seconds (strictly after `now - window`). Otherwise wait until the oldest call in the window expires. Return an int or float.",
+   "starter": "def seconds_to_wait(call_times, now, limit, window):\n    pass\n",
+   "hint": "Keep only calls with `t > now - window`. If their count is below `limit` return 0; else wait `recent[0] + window - now`.",
+   "solution": "def seconds_to_wait(call_times, now, limit, window):\n    recent = [t for t in call_times if t > now - window]\n    if len(recent) < limit:\n        return 0\n    return recent[len(recent) - limit] + window - now\n",
+   "tests": [
+    {
+     "args": [
+      [
+       0,
+       1,
+       2
+      ],
+      3,
+      3,
+      10
+     ],
+     "expected": 7
+    },
+    {
+     "args": [
+      [
+       0,
+       1
+      ],
+      3,
+      3,
+      10
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [
+       0,
+       1,
+       2
+      ],
+      12,
+      3,
+      10
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [],
+      5,
+      1,
+      60
+     ],
+     "expected": 0
+    },
+    {
+     "args": [
+      [
+       5,
+       6,
+       7,
+       8
+      ],
+      9,
+      2,
+      10
+     ],
+     "expected": 8
+    }
+   ]
+  }
+ ]
+}

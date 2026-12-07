@@ -1,0 +1,322 @@
+{
+ "title": "Cross-validation and leakage",
+ "week": 7,
+ "lesson": 6,
+ "content": "## One test split can be luck\n\nCross-validation tests the model on several different held-out pieces and averages the scores. For time series you must use **time-ordered folds**: each test fold comes after its training data.\n\n```python\nfrom sklearn.model_selection import TimeSeriesSplit\n\ntscv = TimeSeriesSplit(n_splits=3)\nfor train_idx, test_idx in tscv.split(X):\n    ...\n```\n\n## Data leakage\n\nLeakage means information from the test set (or the future) sneaks into training. The result looks great and fails live. Classic causes:\n\n- Scaling or filling missing values using the **whole** dataset before splitting.\n- Features that use the future (no `shift(1)`).\n- Random shuffling of time-ordered data.\n- The same game or day appearing in both train and test.\n\nRule: **split first, then fit everything (scalers included) on the training part only.**\n\n## Pipelines\n\nA `Pipeline` chains steps so that scaling is fit on training data only, automatically:\n\n```python\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\nmodel = make_pipeline(StandardScaler(), LogisticRegression())\nmodel.fit(X_train, y_train)\nmodel.score(X_test, y_test)     # accuracy\n```",
+ "exercises": [
+  {
+   "id": "time-series-split",
+   "title": "TimeSeriesSplit",
+   "fn": "time_series_folds",
+   "prompt": "Use `TimeSeriesSplit(n_splits=n_splits)` on `n` samples (`range(n)`). Return a list of `[train_size, first_test_index, test_size]` for each fold, in order.",
+   "starter": "from sklearn.model_selection import TimeSeriesSplit\n\n\ndef time_series_folds(n, n_splits):\n    pass\n",
+   "hint": "Loop `for train, test in TimeSeriesSplit(n_splits).split(range(n))` and use `len(train)`, `test[0]`, `len(test)`.",
+   "solution": "from sklearn.model_selection import TimeSeriesSplit\n\n\ndef time_series_folds(n, n_splits):\n    out = []\n    for train, test in TimeSeriesSplit(n_splits=n_splits).split(list(range(n))):\n        out.append([len(train), int(test[0]), len(test)])\n    return out\n",
+   "packages": [
+    "scikit-learn",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      10,
+      3
+     ],
+     "expected": [
+      [
+       4,
+       4,
+       2
+      ],
+      [
+       6,
+       6,
+       2
+      ],
+      [
+       8,
+       8,
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      7,
+      2
+     ],
+     "expected": [
+      [
+       3,
+       3,
+       2
+      ],
+      [
+       5,
+       5,
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      12,
+      5
+     ],
+     "expected": [
+      [
+       2,
+       2,
+       2
+      ],
+      [
+       4,
+       4,
+       2
+      ],
+      [
+       6,
+       6,
+       2
+      ],
+      [
+       8,
+       8,
+       2
+      ],
+      [
+       10,
+       10,
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      6,
+      2
+     ],
+     "expected": [
+      [
+       2,
+       2,
+       2
+      ],
+      [
+       4,
+       4,
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "detect-leakage",
+   "title": "Detect Leakage",
+   "fn": "has_leakage",
+   "prompt": "`steps` is a list of step names in the order a data pipeline runs them, e.g. `[\"load\", \"scale\", \"split\", \"fit\"]`. Return `True` if the data is scaled or has missing values filled (`\"scale\"` or `\"impute\"`) **before** the `\"split\"` step. Return `False` if all such steps come after `split` (or there is no split step and no scale/impute).",
+   "starter": "def has_leakage(steps):\n    pass\n",
+   "hint": "Find the position of `split`. Any `scale`/`impute` earlier than it means leakage.",
+   "solution": "def has_leakage(steps):\n    if \"split\" not in steps:\n        return False\n    cut = steps.index(\"split\")\n    return any(s in (\"scale\", \"impute\") for s in steps[:cut])\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "load",
+       "scale",
+       "split",
+       "fit"
+      ]
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       "load",
+       "split",
+       "scale",
+       "fit"
+      ]
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      [
+       "load",
+       "impute",
+       "scale",
+       "split"
+      ]
+     ],
+     "expected": true
+    },
+    {
+     "args": [
+      [
+       "load",
+       "fit"
+      ]
+     ],
+     "expected": false
+    },
+    {
+     "args": [
+      [
+       "split",
+       "impute",
+       "fit"
+      ]
+     ],
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "build-pipeline",
+   "title": "Build a Pipeline",
+   "fn": "pipeline_accuracy",
+   "prompt": "Build `make_pipeline(StandardScaler(), LogisticRegression())`, fit it on `X_train, y_train`, and return `model.score(X_test, y_test)` rounded to 4 decimals.",
+   "starter": "from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\n\ndef pipeline_accuracy(X_train, y_train, X_test, y_test):\n    pass\n",
+   "hint": "`model = make_pipeline(StandardScaler(), LogisticRegression())`, then `fit`, then `score`.",
+   "solution": "from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\n\ndef pipeline_accuracy(X_train, y_train, X_test, y_test):\n    model = make_pipeline(StandardScaler(), LogisticRegression())\n    model.fit(X_train, y_train)\n    return round(float(model.score(X_test, y_test)), 4)\n",
+   "packages": [
+    "scikit-learn",
+    "numpy"
+   ],
+   "tests": [
+    {
+     "args": [
+      [
+       [
+        0
+       ],
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        8
+       ],
+       [
+        9
+       ],
+       [
+        10
+       ]
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      [
+       [
+        0.5
+       ],
+       [
+        9.5
+       ],
+       [
+        5.5
+       ]
+      ],
+      [
+       0,
+       1,
+       1
+      ]
+     ],
+     "expected": 1.0
+    },
+    {
+     "args": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        9,
+        9
+       ],
+       [
+        10,
+        10
+       ]
+      ],
+      [
+       0,
+       0,
+       1,
+       1
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        10,
+        9
+       ]
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "expected": 1.0
+    },
+    {
+     "args": [
+      [
+       [
+        1
+       ],
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ],
+      [
+       0,
+       0,
+       1,
+       1
+      ],
+      [
+       [
+        1
+       ],
+       [
+        4
+       ]
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "expected": 0.0
+    }
+   ]
+  }
+ ]
+}

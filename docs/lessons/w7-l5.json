@@ -1,0 +1,357 @@
+{
+ "title": "Metrics",
+ "week": 7,
+ "lesson": 5,
+ "content": "## Accuracy is not enough\n\nImagine 90% of days the price does not crash. A model that always says \"no crash\" is 90% accurate and useless. Use more than accuracy.\n\n## The confusion matrix\n\nFor binary predictions, count four things:\n\n| | predicted 1 | predicted 0 |\n|---|---|---|\n| actual 1 | TP (true positive) | FN (false negative) |\n| actual 0 | FP (false positive) | TN (true negative) |\n\n## Metrics from those counts\n\n- **Accuracy** = (TP + TN) / total\n- **Precision** = TP / (TP + FP): when it says 1, how often is it right?\n- **Recall** = TP / (TP + FN): of all real 1s, how many did it find?\n\nIf a denominator is 0, use 0.0.\n\n## Log loss (for probabilities)\n\nPunishes confident wrong answers heavily:\n\n```python\n-mean( y * log(p) + (1 - y) * log(1 - p) )\n```\n\nProbabilities of exactly 0 or 1 break the log, so clip them to a small range such as `[1e-15, 1 - 1e-15]`.\n\nIn practice scikit-learn provides these in `sklearn.metrics`, but writing them yourself once makes them stick.",
+ "exercises": [
+  {
+   "id": "accuracy",
+   "title": "Accuracy",
+   "fn": "accuracy",
+   "prompt": "Return the fraction of positions where `y_true[i] == y_pred[i]`, rounded to 4 decimals (`0.0` for empty input).",
+   "starter": "def accuracy(y_true, y_pred):\n    pass\n",
+   "hint": "Count matches with `zip` and divide by the length.",
+   "solution": "def accuracy(y_true, y_pred):\n    if not y_true:\n        return 0.0\n    return round(sum(1 for a, b in zip(y_true, y_pred) if a == b) / len(y_true), 4)\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       0,
+       1,
+       1
+      ],
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     "expected": 0.75
+    },
+    {
+     "args": [
+      [],
+      []
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": 1.0
+    },
+    {
+     "args": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "precision-recall",
+   "title": "Precision and Recall",
+   "fn": "precision_recall",
+   "prompt": "Return `[precision, recall]` for binary labels (positive class is `1`), each rounded to 4 decimals. Use `0.0` when a denominator is zero.",
+   "starter": "def precision_recall(y_true, y_pred):\n    pass\n",
+   "hint": "Count TP, FP, FN first. Then divide, guarding zero.",
+   "solution": "def precision_recall(y_true, y_pred):\n    tp = sum(1 for a, b in zip(y_true, y_pred) if a == 1 and b == 1)\n    fp = sum(1 for a, b in zip(y_true, y_pred) if a == 0 and b == 1)\n    fn = sum(1 for a, b in zip(y_true, y_pred) if a == 1 and b == 0)\n    p = tp / (tp + fp) if tp + fp else 0.0\n    r = tp / (tp + fn) if tp + fn else 0.0\n    return [round(p, 4), round(r, 4)]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       0,
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       1,
+       0
+      ]
+     ],
+     "expected": [
+      0.6667,
+      0.6667
+     ]
+    },
+    {
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       0,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "expected": [
+      0.5,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "confusion-matrix",
+   "title": "Confusion Matrix",
+   "fn": "confusion_matrix",
+   "prompt": "Return `[[TN, FP], [FN, TP]]` as counts for binary labels with positive class `1`.",
+   "starter": "def confusion_matrix(y_true, y_pred):\n    pass\n",
+   "hint": "Four counters, one `for a, b in zip(...)` loop.",
+   "solution": "def confusion_matrix(y_true, y_pred):\n    tn = fp = fn = tp = 0\n    for a, b in zip(y_true, y_pred):\n        if a == 1 and b == 1:\n            tp += 1\n        elif a == 0 and b == 1:\n            fp += 1\n        elif a == 1 and b == 0:\n            fn += 1\n        else:\n            tn += 1\n    return [[tn, fp], [fn, tp]]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       0,
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       1,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       2,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      [
+       1
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       1
+      ]
+     ],
+     "expected": [
+      [
+       0,
+       2
+      ],
+      [
+       2,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "log-loss",
+   "title": "Log Loss",
+   "fn": "log_loss",
+   "prompt": "Return the binary log loss of probabilities `probs` against labels `y_true`, rounded to 4 decimals. Clip probabilities to `[1e-15, 1 - 1e-15]` before taking logs. Use `math.log`.",
+   "starter": "import math\n\n\ndef log_loss(y_true, probs):\n    pass\n",
+   "hint": "For each pair: `y * log(p) + (1 - y) * log(1 - p)`; average and negate.",
+   "solution": "import math\n\n\ndef log_loss(y_true, probs):\n    eps = 1e-15\n    total = 0.0\n    for y, p in zip(y_true, probs):\n        p = min(max(p, eps), 1 - eps)\n        total += y * math.log(p) + (1 - y) * math.log(1 - p)\n    return round(-total / len(y_true), 4)\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       0
+      ],
+      [
+       0.9,
+       0.1
+      ]
+     ],
+     "expected": 0.1054
+    },
+    {
+     "args": [
+      [
+       1,
+       1
+      ],
+      [
+       0.5,
+       0.5
+      ]
+     ],
+     "expected": 0.6931
+    },
+    {
+     "args": [
+      [
+       1,
+       0
+      ],
+      [
+       1.0,
+       0.0
+      ]
+     ],
+     "expected": 0.0
+    },
+    {
+     "args": [
+      [
+       1,
+       0,
+       1
+      ],
+      [
+       0.8,
+       0.3,
+       0.4
+      ]
+     ],
+     "expected": 0.4987
+    },
+    {
+     "args": [
+      [
+       0
+      ],
+      [
+       0.99
+      ]
+     ],
+     "expected": 4.6052
+    }
+   ]
+  }
+ ]
+}

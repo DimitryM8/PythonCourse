@@ -1,0 +1,309 @@
+{
+ "title": "ML framing and splits",
+ "week": 7,
+ "lesson": 1,
+ "content": "## What machine learning does\n\nYou give a model **features** (inputs, `X`) and **labels** (the answer you want, `y`) from the past. It learns a pattern, then predicts `y` for new `X`.\n\n- Crypto example: features = recent returns, label = \"did the price go up tomorrow?\" (1 or 0).\n- NBA example: features = each team's recent form, label = \"did the home team win?\" (1 or 0).\n\nWhen the label is a category it is **classification**. When it is a number it is **regression**.\n\n## Building labels without cheating\n\nLabel for day t looks at day t+1. The last day has no tomorrow, so it has no label (drop it).\n\n## Train/test split\n\nHold out data to test the model on things it has never seen. For anything with time order, split **chronologically**: oldest data trains, newest data tests.\n\n```python\nsplit = int(len(X) * 0.8)\nX_train, X_test = X[:split], X[split:]\n```\n\nRandom shuffling would let the model learn from the future. Do not do that with time data.",
+ "exercises": [
+  {
+   "id": "build-label",
+   "title": "Build Label",
+   "fn": "build_label",
+   "prompt": "Given a list of `closes`, return the label for each day except the last: `1` if tomorrow's close is higher than today's, else `0`. The result has length `len(closes) - 1` (or empty).",
+   "starter": "def build_label(closes):\n    pass\n",
+   "hint": "Compare consecutive pairs with `zip(closes, closes[1:])`.",
+   "solution": "def build_label(closes):\n    return [1 if b > a else 0 for a, b in zip(closes, closes[1:])]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       2
+      ]
+     ],
+     "expected": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      []
+     ],
+     "expected": []
+    },
+    {
+     "args": [
+      [
+       3,
+       3,
+       3
+      ]
+     ],
+     "expected": [
+      0,
+      0
+     ]
+    },
+    {
+     "args": [
+      [
+       10,
+       9,
+       11,
+       12,
+       8
+      ]
+     ],
+     "expected": [
+      0,
+      1,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chronological-split",
+   "title": "Chronological Split",
+   "fn": "chronological_split",
+   "prompt": "Split `items` into `[train, test]` in order. The train part gets the first `int(len(items) * train_fraction)` items; the test part gets the rest.",
+   "starter": "def chronological_split(items, train_fraction):\n    pass\n",
+   "hint": "`cut = int(len(items) * train_fraction)` then slice.",
+   "solution": "def chronological_split(items, train_fraction):\n    cut = int(len(items) * train_fraction)\n    return [items[:cut], items[cut:]]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      0.8
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       5
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      0.5
+     ],
+     "expected": [
+      [
+       1
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "args": [
+      [],
+      0.8
+     ],
+     "expected": [
+      [],
+      []
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      1.0
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      []
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      0.7
+     ],
+     "expected": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      [
+       8,
+       9,
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "make-features",
+   "title": "Lag Features",
+   "fn": "make_lag_features",
+   "prompt": "Given `returns` and an integer `n_lags`, build the feature rows for each day that has `n_lags` previous days of history. Each row is the previous `n_lags` returns (oldest first). Return `[X, y]` where `y[i]` is the return of the day being predicted. Example: `([1,2,3,4], 2)` gives `[[[1,2],[2,3]], [3,4]]`.",
+   "starter": "def make_lag_features(returns, n_lags):\n    pass\n",
+   "hint": "For each `i` from `n_lags` to the end: `X.append(returns[i - n_lags:i])` and `y.append(returns[i])`.",
+   "solution": "def make_lag_features(returns, n_lags):\n    X, y = [], []\n    for i in range(n_lags, len(returns)):\n        X.append(returns[i - n_lags:i])\n        y.append(returns[i])\n    return [X, y]\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "expected": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      [
+       3,
+       4
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ],
+      2
+     ],
+     "expected": [
+      [],
+      []
+     ]
+    },
+    {
+     "args": [
+      [
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      1
+     ],
+     "expected": [
+      [
+       [
+        5
+       ],
+       [
+        6
+       ],
+       [
+        7
+       ],
+       [
+        8
+       ]
+      ],
+      [
+       6,
+       7,
+       8,
+       9
+      ]
+     ]
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      3
+     ],
+     "expected": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        2,
+        3,
+        4
+       ]
+      ],
+      [
+       4,
+       5
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

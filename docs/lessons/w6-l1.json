@@ -1,0 +1,272 @@
+{
+ "title": "matplotlib basics",
+ "week": 6,
+ "lesson": 1,
+ "content": "## Drawing a chart\n\n```python\nimport matplotlib.pyplot as plt\n\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [10, 12, 9])\nax.set_title(\"Price\")\nax.set_xlabel(\"Day\")\nax.set_ylabel(\"USD\")\n```\n\n- `fig` is the whole picture, `ax` is one chart inside it.\n- `ax.plot(x, y)` draws a line, `ax.bar(x, heights)` draws bars.\n- Add `label=\"name\"` and `ax.legend()` to name lines.\n\n## In this app\n\nPress **Run** and your chart appears below the editor as an image. For **Submit**, the checker inspects your chart (title, labels, the data you plotted) instead of comparing pixels.\n\nYour function should **return the `ax`** (or `fig`) it drew on.\n\n## Two charts in one figure\n\n```python\nfig, (ax1, ax2) = plt.subplots(1, 2)     # 1 row, 2 columns\nfig, axes = plt.subplots(2, 1)           # 2 rows, 1 column\n```\n\nThe first run of a plotting exercise loads matplotlib, which takes a few seconds.",
+ "exercises": [
+  {
+   "id": "line-chart",
+   "title": "Line Chart",
+   "fn": "line_chart",
+   "prompt": "Draw a line chart of `y` against `x`. Set the title to `\"Price\"`, the x label to `\"Day\"` and the y label to `\"USD\"`. Return the `ax`.",
+   "starter": "import matplotlib.pyplot as plt\n\n\ndef line_chart(x, y):\n    fig, ax = plt.subplots()\n    # your code here\n    return ax\n",
+   "hint": "`ax.plot(x, y)`, then `ax.set_title(...)`, `ax.set_xlabel(...)`, `ax.set_ylabel(...)`.",
+   "solution": "import matplotlib.pyplot as plt\n\n\ndef line_chart(x, y):\n    fig, ax = plt.subplots()\n    ax.plot(x, y)\n    ax.set_title(\"Price\")\n    ax.set_xlabel(\"Day\")\n    ax.set_ylabel(\"USD\")\n    return ax\n",
+   "packages": [
+    "matplotlib",
+    "numpy"
+   ],
+   "post": "def _post(ax):\n    return {\n        \"title\": ax.get_title(),\n        \"xlabel\": ax.get_xlabel(),\n        \"ylabel\": ax.get_ylabel(),\n        \"lines\": [[round(float(v), 4) for v in l.get_ydata()] for l in ax.lines],\n    }\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       10,
+       12,
+       9
+      ]
+     ],
+     "expected": {
+      "title": "Price",
+      "xlabel": "Day",
+      "ylabel": "USD",
+      "lines": [
+       [
+        10.0,
+        12.0,
+        9.0
+       ]
+      ]
+     }
+    },
+    {
+     "args": [
+      [
+       0,
+       1
+      ],
+      [
+       5,
+       5
+      ]
+     ],
+     "expected": {
+      "title": "Price",
+      "xlabel": "Day",
+      "ylabel": "USD",
+      "lines": [
+       [
+        5.0,
+        5.0
+       ]
+      ]
+     }
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      [
+       1.5,
+       2.5,
+       2,
+       4
+      ]
+     ],
+     "expected": {
+      "title": "Price",
+      "xlabel": "Day",
+      "ylabel": "USD",
+      "lines": [
+       [
+        1.5,
+        2.5,
+        2.0,
+        4.0
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "bar-chart",
+   "title": "Bar Chart",
+   "fn": "bar_chart",
+   "prompt": "Draw a bar chart with one bar per name, heights from `values`. Set the title to `\"Volume\"`. Return the `ax`. (The checker reads the bar heights.)",
+   "starter": "import matplotlib.pyplot as plt\n\n\ndef bar_chart(names, values):\n    fig, ax = plt.subplots()\n    return ax\n",
+   "hint": "`ax.bar(names, values)`.",
+   "solution": "import matplotlib.pyplot as plt\n\n\ndef bar_chart(names, values):\n    fig, ax = plt.subplots()\n    ax.bar(names, values)\n    ax.set_title(\"Volume\")\n    return ax\n",
+   "packages": [
+    "matplotlib",
+    "numpy"
+   ],
+   "post": "def _post(ax):\n    return {\"title\": ax.get_title(), \"heights\": [round(float(p.get_height()), 4) for p in ax.patches]}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       "BTC",
+       "ETH"
+      ],
+      [
+       10,
+       5
+      ]
+     ],
+     "expected": {
+      "title": "Volume",
+      "heights": [
+       10.0,
+       5.0
+      ]
+     }
+    },
+    {
+     "args": [
+      [
+       "a"
+      ],
+      [
+       1
+      ]
+     ],
+     "expected": {
+      "title": "Volume",
+      "heights": [
+       1.0
+      ]
+     }
+    },
+    {
+     "args": [
+      [
+       "x",
+       "y",
+       "z"
+      ],
+      [
+       3,
+       1,
+       2
+      ]
+     ],
+     "expected": {
+      "title": "Volume",
+      "heights": [
+       3.0,
+       1.0,
+       2.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "two-subplots",
+   "title": "Subplot Layout",
+   "fn": "price_and_volume",
+   "prompt": "Return a figure with two charts stacked vertically (2 rows, 1 column). The top chart is a line of `prices` with title `\"Price\"`. The bottom chart is bars of `volumes` with title `\"Volume\"`.",
+   "starter": "import matplotlib.pyplot as plt\n\n\ndef price_and_volume(prices, volumes):\n    fig, (ax1, ax2) = plt.subplots(2, 1)\n    return fig\n",
+   "hint": "Draw on `ax1` with `plot` and on `ax2` with `bar(range(len(volumes)), volumes)`. Set titles on each.",
+   "solution": "import matplotlib.pyplot as plt\n\n\ndef price_and_volume(prices, volumes):\n    fig, (ax1, ax2) = plt.subplots(2, 1)\n    ax1.plot(prices)\n    ax1.set_title(\"Price\")\n    ax2.bar(range(len(volumes)), volumes)\n    ax2.set_title(\"Volume\")\n    return fig\n",
+   "packages": [
+    "matplotlib",
+    "numpy"
+   ],
+   "post": "def _post(fig):\n    a1, a2 = fig.axes\n    return {\"n_axes\": len(fig.axes), \"titles\": [a1.get_title(), a2.get_title()], \"line\": [round(float(v), 4) for v in a1.lines[0].get_ydata()], \"bars\": [round(float(p.get_height()), 4) for p in a2.patches]}\n",
+   "tests": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       10,
+       20,
+       15
+      ]
+     ],
+     "expected": {
+      "n_axes": 2,
+      "titles": [
+       "Price",
+       "Volume"
+      ],
+      "line": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "bars": [
+       10.0,
+       20.0,
+       15.0
+      ]
+     }
+    },
+    {
+     "args": [
+      [
+       5,
+       4
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "expected": {
+      "n_axes": 2,
+      "titles": [
+       "Price",
+       "Volume"
+      ],
+      "line": [
+       5.0,
+       4.0
+      ],
+      "bars": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    {
+     "args": [
+      [
+       1
+      ],
+      [
+       7
+      ]
+     ],
+     "expected": {
+      "n_axes": 2,
+      "titles": [
+       "Price",
+       "Volume"
+      ],
+      "line": [
+       1.0
+      ],
+      "bars": [
+       7.0
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

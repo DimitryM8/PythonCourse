@@ -22,7 +22,7 @@ onmessage = async (ev) => {
       await py.loadPackage(packages);
       if (packages.includes("matplotlib")) py.runPython("import os; os.environ['MPLBACKEND'] = 'Agg'");
     }
-    const res = harness(code, fn || null, py.toPy(tests || []), 2, mode || "func", post || null);
+    const res = harness(code, fn || null, JSON.stringify(tests || []), 2, mode || "func", post || null);
     postMessage({ type: "result", id, result: JSON.parse(res) });
   } catch (e) {
     postMessage({ type: "result", id, result: { status: "error", error: String(e), stdout: "" } });

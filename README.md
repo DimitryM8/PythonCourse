@@ -14,4 +14,6 @@ Open the Pages URL once with internet. On iPhone: Safari, Share, Add to Home Scr
 Edit `content/weekN.py`, then `npm install` (first time) and `npm run build`. Commit `docs/`.
 
 ## Status
-Week 1 (6 lessons, 19 exercises) is done. Weeks 2 to 8 are listed as "soon". Numpy, pandas, matplotlib and scikit-learn (Weeks 5 to 7) will be added as separate cached packages.
+All 8 weeks are built: 48 lessons, 150 exercises. `node tools/validate_pyodide.mjs` runs every reference solution inside real Pyodide.
+
+Weeks 5 to 7 use numpy, pandas, matplotlib and scikit-learn. Their wheels are vendored in `docs/pyodide/` and cached when first used, or all at once with the "Download numpy/pandas/sklearn for offline" button on the home page.
